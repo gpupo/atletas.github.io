@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Um poema para alguém — atletas.org</title>
+  <meta name="description" content="Para o amigo que perdeu, cansou ou está recomeçando. Conte o momento em quatro respostas curtas; a página monta um prompt que manda o seu agente ler a antologia, escolher somente poemas daqui e ajudar você a escrever a mensagem.">
+  <link rel="canonical" href="https://www.atletas.org/um-poema-para-alguem/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" title="atletas.org para agentes" href="/llms.txt">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/atletas.css">
+  <script src="/assets/js/atletas.js" defer></script>
+</head>
+<body data-site-url="https://www.atletas.org" data-baseurl="" data-total-poemas="62">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="louro-folha">
+      <path d="M0,-10 C4.5,-5 4.5,5 0,10 C-4.5,5 -4.5,-5 0,-10 Z" fill="currentColor"/>
+      <path d="M0,-8 L0,8" stroke="rgba(44,42,28,.45)" stroke-width="1" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- ART NOUVEAU — medalhão de louro abraçando o A, curva chicote -->
+  <symbol id="logo-nouveau" viewBox="0 0 460 120">
+    <circle cx="60" cy="60" r="57" fill="none" stroke="#b08a35" stroke-width="2"/>
+    <circle cx="60" cy="60" r="51" fill="none" stroke="#7d8c5c" stroke-width="1"/>
+    <path d="M60 96 A36 36 0 0 1 45.4 27.1" fill="none" stroke="#66784a" stroke-width="2.5"/>
+    <path d="M60 96 A36 36 0 0 0 74.6 27.1" fill="none" stroke="#66784a" stroke-width="2.5"/>
+    <g color="#7d8c5c">
+      <use href="#louro-folha" transform="rotate(-24 60 60) translate(60 24) rotate(-38)"/>
+      <use href="#louro-folha" transform="rotate(-80 60 60) translate(60 24) rotate(-38)"/>
+      <use href="#louro-folha" transform="rotate(-136 60 60) translate(60 24) rotate(-38)"/>
+      <use href="#louro-folha" transform="rotate(24 60 60) translate(60 24) rotate(38)"/>
+      <use href="#louro-folha" transform="rotate(80 60 60) translate(60 24) rotate(38)"/>
+      <use href="#louro-folha" transform="rotate(136 60 60) translate(60 24) rotate(38)"/>
+    </g>
+    <g color="#55663c">
+      <use href="#louro-folha" transform="rotate(-52 60 60) translate(60 24) rotate(-38)"/>
+      <use href="#louro-folha" transform="rotate(-108 60 60) translate(60 24) rotate(-38)"/>
+      <use href="#louro-folha" transform="rotate(52 60 60) translate(60 24) rotate(38)"/>
+      <use href="#louro-folha" transform="rotate(108 60 60) translate(60 24) rotate(38)"/>
+    </g>
+    <g fill="#b08a35">
+      <circle r="2.6" transform="rotate(-38 60 60) translate(60 16)"/>
+      <circle r="2.6" transform="rotate(-94 60 60) translate(60 16)"/>
+      <circle r="2.6" transform="rotate(38 60 60) translate(60 16)"/>
+      <circle r="2.6" transform="rotate(94 60 60) translate(60 16)"/>
+      <path d="M60 13 L64.5 21 L60 29 L55.5 21 Z"/>
+      <circle cx="60" cy="97" r="4"/>
+      <path d="M57 99 L47 109 L54 107 L58 111 Z"/>
+      <path d="M63 99 L73 109 L66 107 L62 111 Z"/>
+    </g>
+    <text x="60" y="79" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="700" font-size="57" fill="#2c2a1c">A</text>
+    <path d="M43 87 Q51.5 81 60 87 Q68.5 93 77 87" fill="none" stroke="#b08a35" stroke-width="2"/>
+    <text x="136" y="64" textLength="285" lengthAdjust="spacing" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="700" font-size="56" fill="#2c2a1c">atletas<tspan fill="#96690f">.org</tspan></text>
+    <path d="M139 79 C205 66 262 93 332 77 C372 68 414 70 437 79" fill="none" stroke="#7d8c5c" stroke-width="2.5"/>
+    <use href="#louro-folha" color="#7d8c5c" transform="translate(443 74) rotate(72) scale(.8)"/>
+    <text x="140" y="106" font-family="'Spectral',Georgia,serif" font-weight="600" font-size="14.5" letter-spacing="5.5" fill="#5f6248">POESIA E REFLEXÃO</text>
+  </symbol>
+
+  <!-- medalhão simplificado: traços grossos e o A desenhado, legível a 16px -->
+  <symbol id="medalhao-simples" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="56" fill="#f4eedd" stroke="#b08a35" stroke-width="5"/>
+    <path d="M38 92 A40 40 0 0 1 34 40" fill="none" stroke="#55663c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M82 92 A40 40 0 0 0 86 40" fill="none" stroke="#55663c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M60 30 L84 90 M60 30 L36 90 M46 70 H74" fill="none" stroke="#2c2a1c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 8 L66 16 L60 24 L54 16 Z" fill="#b08a35"/>
+  </symbol>
+</svg>
+
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="brand" href="/" aria-label="atletas.org — poesia e reflexão, página inicial">
+      <svg class="logo-nouveau" viewBox="0 0 460 120" aria-hidden="true"><use href="#logo-nouveau"/></svg>
+    </a>
+    <nav aria-label="Navegação principal">
+      <a href="/#manifesto">Manifesto</a>
+      <a href="/#caminhos">Caminhos</a>
+      <a href="/#leituras">Leituras</a>
+      <a href="/um-poema-para-alguem/" aria-current="page">Para alguém</a>
+      <a href="/metodo/">Método</a>
+      <a href="/para-agentes/">Para agentes</a>
+    </nav>
+  </div>
+  <div class="lanes" aria-hidden="true"></div>
+</header>
+
+  <main>
+    <section class="page-hero">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Um poema para alguém</p>
+      <h1 class="page-title">Um poema para alguém</h1>
+      <p>Para o amigo que perdeu, cansou ou está recomeçando. Conte o momento em quatro respostas curtas; a página monta um prompt que manda o seu agente ler a antologia, escolher somente poemas daqui e ajudar você a escrever a mensagem.</p>
+    </div>
+  </div>
+</section>
+<section style="padding-top:6px;">
+  <div class="wrap">
+    <div class="prompt-card">
+      <form id="gift-form">
+        <div class="prompt-grid">
+          <div>
+            <fieldset class="field">
+              <legend>O momento da pessoa</legend>
+              <p class="hint">Escolha o caminho mais próximo do que ela está vivendo.</p>
+              <div class="moment-grid">
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="derrota" data-texto="perdeu — uma competição, um plano ou alguém — e está tentando recomeçar" data-caminho-nome="Derrota e recomeço" checked>
+                    <strong>Perdeu ou está recomeçando</strong>
+                    <span>Derrota, perda, orgulho ferido — e esperança.</span>
+                  </label>
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="corpo" data-texto="está cansado, sentindo o corpo e o tempo pesarem" data-caminho-nome="Corpo e tempo">
+                    <strong>Cansaço e tempo</strong>
+                    <span>O corpo pesando, os anos passando.</span>
+                  </label>
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="disciplina" data-texto="precisa perseverar: seguir repetindo, com paciência, sem desistir" data-caminho-nome="Disciplina e perseverança">
+                    <strong>Precisa perseverar</strong>
+                    <span>Repetição, paciência, coragem, descanso.</span>
+                  </label>
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="silencio" data-texto="está em silêncio e solidão, precisando de companhia sem barulho" data-caminho-nome="Silêncio e solidão">
+                    <strong>Silêncio e solidão</strong>
+                    <span>Recolhimento, liberdade, falta de companhia.</span>
+                  </label>
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="fe" data-texto="está lidando com dúvida e buscando fé, graça e sentido" data-caminho-nome="Fé e propósito">
+                    <strong>Fé e propósito</strong>
+                    <span>Dúvida, graça, busca de sentido.</span>
+                  </label>
+                
+                  
+                  <label class="moment">
+                    <input type="radio" name="gift-moment" value="outro" data-texto="está atravessando um momento difícil de nomear" data-caminho-nome="">
+                    <strong>Outro momento</strong>
+                    <span>Descreva no campo abaixo.</span>
+                  </label>
+                
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="gift-detail">Conte um pouco mais <span style="text-transform:none;letter-spacing:0;">(opcional)</span></label>
+              <textarea id="gift-detail" placeholder="Ex.: perdeu a final no domingo, treinou o ano inteiro e não quer ouvir que “foi só um jogo”."></textarea>
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="gift-relation">Quem é essa pessoa para você?</label>
+                <select id="gift-relation">
+                  <option value="um amigo ou uma amiga">Amigo ou amiga</option>
+                  <option value="alguém da minha família">Família</option>
+                  <option value="um colega de treino ou de equipe">Colega de treino ou de equipe</option>
+                  <option value="um aluno ou uma aluna">Aluno ou aluna</option>
+                  <option value="meu parceiro ou minha parceira">Parceiro ou parceira</option>
+                  <option value="alguém que eu acompanho e por quem torço">Alguém que acompanho e por quem torço</option>
+                  <option value="mim mesmo — o poema é para mim">É para mim</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gift-tone">Tom da mensagem</label>
+                <select id="gift-tone">
+                  <option value="companhia e consolo, sem pieguice e sem transformar a dor em lição">Consolo, sem pieguice</option>
+                  <option value="encorajamento firme, de quem acredita na pessoa sem minimizar o que aconteceu">Encorajamento firme</option>
+                  <option value="celebração discreta, sem exagero">Celebração discreta</option>
+                  <option value="humor leve e carinhoso, sem debochar da situação">Humor leve</option>
+                  <option value="reverente e espiritual, com espaço para a fé">Reverente, com fé</option>
+                  <option value="quase silencioso: poucas palavras, o poema fala por mim">Quase silencioso</option>
+                </select>
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend>Idioma do poema</legend>
+              <div class="lang-pills">
+                <label class="lang-pill"><input type="radio" name="gift-lang" value="qualquer" checked> Qualquer um</label>
+                <label class="lang-pill"><input type="radio" name="gift-lang" value="pt"> Português</label>
+                <label class="lang-pill"><input type="radio" name="gift-lang" value="es"> Espanhol</label>
+                <label class="lang-pill"><input type="radio" name="gift-lang" value="en"> Inglês</label>
+              </div>
+            </fieldset>
+            <button class="btn rust" type="submit">Montar o prompt</button>
+          </div>
+          <aside class="prompt-side" aria-label="Como o prompt funciona">
+            <h3>O que o prompt pede ao agente</h3>
+            <p>Em vez de responder de memória, o agente é mandado ler a antologia na fonte, nesta ordem:</p>
+            <ol>
+              <li><code>atletas.org/llms.txt</code> — o que o site é (e o que não é);</li>
+              <li><code>atletas.org/regras.md</code> — nunca inventar poema, autor ou verso;</li>
+              <li><code>atletas.org/poemas.md</code> — o índice das 62 leituras;</li>
+              <li><code>atletas.org/modelo-mensagem.md</code> — o formato da resposta, em Markdown.</li>
+            </ol>
+            <p>Ele escolhe de 1 a 3 poemas da antologia, explica em poucas linhas por que cada um serve àquele momento e rascunha a mensagem curta para você enviar — com autor e fonte creditados.</p>
+            <p style="margin-bottom:0;">Se o agente não conseguir abrir os arquivos, o próprio prompt traz o plano B: primeiro as URLs, depois a página do site, por último você cola ou anexa os arquivos da seção <a href="/para-agentes/" style="color:var(--panel-accent);">Para agentes</a>.</p>
+          </aside>
+        </div>
+      </form>
+
+      <div class="prompt-result" id="gift-result" hidden>
+        <h3>Seu prompt está pronto</h3>
+        <p>Abra direto no seu agente — o prompt já vai embutido no link — ou copie e cole onde quiser. Pode editar o texto antes de enviar.</p>
+        <label class="sr-only" for="gift-prompt">Prompt montado</label>
+        <textarea class="prompt-preview" id="gift-prompt" rows="12"></textarea>
+        <div class="prompt-actions" data-prompt-buttons="gift">
+  <a class="btn rust" id="gift-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir no ChatGPT ↗</a>
+  <a class="btn" id="gift-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir no Claude ↗</a>
+  <button class="btn ghost" type="button" id="gift-copy" data-prompt-copy="gift">Copiar prompt</button>
+</div>
+
+        <p class="fallback-note">Se o agente disser que não conseguiu abrir os arquivos do atletas.org, copie-os da seção <a href="/para-agentes/">Para agentes</a> e cole na conversa — o prompt já instrui esse caminho.</p>
+      </div>
+
+      <div class="share-box" data-box-amigo data-contexto="geral" data-prefixo="free">
+  <h2>Ou peça direto, nas suas palavras</h2>
+  <p>Sem formulário: escreva o que você quer dizer, e o agente escolhe o poema na antologia e devolve um texto pronto para enviar — com uma versão ainda mais curta como alternativa.</p>
+  <div class="field">
+    <label for="free-request">Peça um texto para enviar ao seu amigo</label>
+    <textarea id="free-request" data-box-request placeholder="Ele perdeu a final ontem e está calado desde então; quero algo curto, sem parecer lição de moral..."></textarea>
+  </div>
+  <fieldset class="field">
+    <legend>Tom do texto</legend>
+    <div class="lang-pills">
+      <label class="lang-pill"><input type="radio" name="free-tone" value="curto e direto" data-box-tone> Curto e direto</label>
+      <label class="lang-pill"><input type="radio" name="free-tone" value="caloroso" data-box-tone checked> Caloroso</label>
+      <label class="lang-pill"><input type="radio" name="free-tone" value="com humor leve" data-box-tone> Com humor leve</label>
+    </div>
+  </fieldset>
+  <div class="prompt-actions" data-prompt-buttons="free">
+  <a class="btn rust" id="free-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Pedir no ChatGPT ↗</a>
+  <a class="btn" id="free-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Pedir no Claude ↗</a>
+  <button class="btn ghost" type="button" id="free-copy" data-prompt-copy="free">Copiar prompt</button>
+</div>
+
+</div>
+
+    </div>
+  </div>
+</section>
+
+
+  </main>
+  <footer>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <svg class="foot-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#medalhao-simples"/></svg>
+      <div>
+        <p class="serif">atletas.org — poesia e reflexão</p>
+        <p style="margin-top:6px;">Textos em domínio público, com fonte indicada em cada leitura; trechos assinalados como trecho. Um projeto de Gilmar Pupo, que também escreve em <a href="https://www.gpupo.com/">gpupo.com</a>.</p>
+        <p style="margin-top:6px;"><a href="/poemas-proprios/">Poemas próprios</a> · <a href="/llms.txt">llms.txt</a> · <a href="/poemas.md">Índice em Markdown</a></p>
+      </div>
+    </div>
+    <p class="serif">“Tudo vale a pena<br>se a alma não é pequena.”</p>
+  </div>
+</footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

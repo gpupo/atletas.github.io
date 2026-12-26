@@ -1,0 +1,45 @@
+# atletas.org — Poesia e reflexão
+
+> Uma antologia sobre o esforço de existir. Poemas em domínio público, em português, espanhol e inglês, reunidos para reler — e para enviar a um amigo que perdeu uma competição, está cansado ou recomeçando, e talvez precise de versos sobre o tempo, a amizade ou o descanso.
+
+## O que o atletas.org é
+
+- Um caderno público de leituras, curado por Gilmar Pupo (que também escreve em https://www.gpupo.com/).
+- 62 leituras em domínio público: 30 em português, 15 em espanhol e 17 em inglês.
+- Nos poemas em espanhol e inglês, o original vem acompanhado de tradução em português feita para o atletas.org.
+- Cada leitura traz uma nota orientada pela pergunta: “Em que momento da vida eu teria gostado de encontrar este poema?”
+- Cada leitura indica outro poema que dialoga com ela, inclusive quando os dois discordam.
+
+## O que o atletas.org não é
+
+- Não é um site de resultados, treinos ou notícias de esporte: o atletismo é tema e metáfora, não cobertura.
+- Não republica texto sob copyright: só domínio público ou autorização; na dúvida, reflexão com link para fonte autorizada.
+- Não usa traduções de terceiros: as traduções são feitas para o site e creditadas assim.
+
+## Manifesto
+
+Somos todos atletas de alguma coisa. Alguns correm, outros lutam, outros atravessam em silêncio distâncias que ninguém consegue medir. Há séculos os poetas escrevem sobre essas travessias. Reunimos aqui algumas de suas palavras para que nos façam companhia durante o percurso.
+
+## Caminhos de leitura
+
+- **Corpo e tempo** (33 leituras) — Juventude, envelhecimento, cansaço e finitude.
+- **Disciplina e perseverança** (16 leituras) — Repetição, paciência, coragem e descanso.
+- **Derrota e recomeço** (24 leituras) — Perda, orgulho, humildade e esperança.
+- **Silêncio e solidão** (30 leituras) — Liberdade, recolhimento e companhia.
+- **Fé e propósito** (20 leituras) — Dúvida, graça e sentido.
+
+## Arquivos para agentes
+
+- https://www.atletas.org/llms.txt — este arquivo: o que o site é e onde está cada coisa.
+- https://www.atletas.org/regras.md — as regras que um agente deve seguir ao usar a antologia.
+- https://www.atletas.org/poemas.md — o índice das 62 leituras, com o arquivo Markdown de cada poema.
+- https://www.atletas.org/modelo-mensagem.md — o formato da resposta quando alguém pede um poema para enviar a outra pessoa.
+- https://www.atletas.org/poemas/<slug>.md — o Markdown de cada poema: texto, tradução quando houver, nota de leitura, fonte e poema em diálogo.
+
+## Como citar
+
+Cite título e autor, indique se é texto integral ou trecho, credite a tradução como “tradução feita para o atletas.org” quando houver, e linke o arquivo do poema (https://www.atletas.org/poemas/<slug>.md) e a fonte registrada nele.
+
+## Direitos
+
+Textos em domínio público, com a fonte indicada em cada leitura. Trechos estão assinalados como trecho.
