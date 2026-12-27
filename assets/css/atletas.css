@@ -477,3 +477,6 @@ html:has(#menu[open]){ overflow:hidden; }
 }
 .pair .kicker a{ color:inherit; }
 .pair > .btn{ background:var(--panel-ink); color:var(--panel); border-color:var(--panel-accent); }
+.games-grid{ display:grid; gap:var(--gap); grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); }
+.games-grid .pair{ display:flex; flex-direction:column; align-items:flex-start; }
+.games-grid .btn{ margin-top:auto; text-align:center; }

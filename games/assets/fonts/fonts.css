@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
-  src: url("cormorant-garamond-normal.woff2") format("woff2");
+  src: url("cormorant-garamond.woff2") format("woff2");
 }
 
 @font-face {
@@ -19,7 +19,7 @@
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
-  src: url("eb-garamond-normal.woff2") format("woff2");
+  src: url("eb-garamond.woff2") format("woff2");
 }
 
 @font-face {

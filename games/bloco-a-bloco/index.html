@@ -1,0 +1,1794 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Bloco a Bloco — construa a pirâmide, um bloco e um verso de cada vez. Jogo do atletas.org, inspirado em John Wooden." />
+<link rel="icon" href="../../assets/favicon.svg" />
+<title>Bloco a Bloco — jogo do atletas.org</title>
+<link rel="stylesheet" href="/games/assets/fonts/fonts.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  :root{
+    --paper:#f4ecd7; --paper-2:#efe3c6; --ink:#2c2a1e; --green:#1f3d2e;
+    --gold:#9a7a2e; --muted:#776e57;
+  }
+  body{
+    font-family:"EB Garamond", Georgia, "Times New Roman", serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 15% -10%, rgba(184,155,87,.20), transparent 60%),
+      radial-gradient(900px 650px at 105% 110%, rgba(46,90,68,.16), transparent 60%),
+      linear-gradient(160deg, #f7f0dc 0%, var(--paper) 45%, var(--paper-2) 100%);
+    min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.06'/%3E%3C/feComponentTransfer%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #game{
+    position:relative; z-index:1; width:100%;
+    height:calc(100dvh - 58px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #game canvas{ display:block; margin:0 auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  #game canvas:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  footer{
+    position:relative; z-index:1; text-align:center;
+    padding:2px 0 calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    font-size:.85rem; letter-spacing:.14em;
+  }
+  footer a{ color:var(--muted); text-decoration:none; padding:10px 14px; display:inline-block; }
+  footer a:hover{ color:var(--green); }
+  footer a:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  #fallback{
+    display:none; position:relative; z-index:1; max-width:34rem; margin:auto; padding:2rem 1.5rem;
+    text-align:center; font-size:1.2rem; line-height:1.6;
+  }
+  #fallback h1{ font-family:"Cormorant Garamond", Georgia, serif; color:var(--green); letter-spacing:.06em; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+<script>
+window.__blocoFonts = (function(){
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  var specs = [
+    '600 60px "Cormorant Garamond"',
+    'italic 600 40px "Cormorant Garamond"',
+    '500 34px "EB Garamond"',
+    'italic 500 34px "EB Garamond"',
+    '20px "Press Start 2P"'
+  ];
+  return Promise.all(specs.map(function(spec){ return document.fonts.load(spec); })).catch(function(){});
+})();
+</script>
+</head>
+<body>
+<div id="game" role="application" aria-label="Bloco a Bloco, jogo do atletas.org. Quinze blocos em cinco andares: toque ou aperte espaço para soltar cada bloco sobre a pirâmide. Nada desaba. Som discreto; tecla S liga e desliga."></div>
+<div id="fallback">
+  <h1>Bloco a Bloco</h1>
+  <p>Somos todos atletas de alguma coisa.</p>
+  <p>Não consegui carregar o jogo agora. Os poemas, inteiros, estão em
+     <a href="../../">atletas.org</a> — volte daqui a pouco para construir.</p>
+</div>
+<footer><a href="../../">atletas.org</a>·<a href="../">← Casa de Jogos</a></footer>
+<p class="sr-only" aria-live="polite" id="live"></p>
+
+<script>
+/* ================= the anthology: verses in the public domain =================
+   tr:true = translation made for atletas.org (original in the public domain).
+   Same verse pool as A Travessia; each block draws one, never repeating. */
+var V = {
+  caminante:   { t:["Caminhante, não há caminho,","faz-se caminho ao andar."], a:"Antonio Machado", p:"Provérbios e cantares", path:"disciplina", tr:true },
+  infante:     { t:["Deus quer, o homem sonha,","a obra nasce."], a:"Fernando Pessoa", p:"Mensagem — «O Infante»", path:"fe" },
+  fama:        { t:["Ó glória de mandar! Ó vã cobiça","Desta vaidade, a quem chamamos Fama!"], a:"Luís de Camões", p:"Os Lusíadas, canto IV", path:"derrota" },
+  bojador:     { t:["Quem quer passar além do Bojador","tem que passar além da dor."], a:"Fernando Pessoa", p:"Mensagem — «Mar Português»", path:"disciplina" },
+  valeu:       { t:["Valeu a pena? Tudo vale a pena","se a alma não é pequena."], a:"Fernando Pessoa", p:"Mensagem — «Mar Português»", path:"disciplina" },
+  esperanca:   { t:["A esperança é a coisa com penas","que pousa na alma —"], a:"Emily Dickinson", p:"«Hope is the thing with feathers»", path:"fe", tr:true },
+  esperanca2:  { t:["e canta a melodia sem palavras —","e nunca, nunca para."], a:"Emily Dickinson", p:"«Hope is the thing with feathers»", path:"fe", tr:true },
+  bilac:       { t:["Longe do estéril turbilhão da rua,","Beneditino, escreve!"], a:"Olavo Bilac", p:"«A um poeta»", path:"disciplina" },
+  inteiro:     { t:["Para ser grande, sê inteiro: nada","Teu exagera ou exclui."], a:"Ricardo Reis", p:"Odes", path:"disciplina" },
+  rega:        { t:["Segue o teu destino,","Rega as tuas plantas,","Ama as tuas rosas."], a:"Ricardo Reis", p:"Odes", path:"silencio" },
+  salmo90:     { t:["Ensina-nos a contar os nossos dias,","de tal maneira que alcancemos","corações sábios."], a:"Livro dos Salmos", p:"Salmo 90", path:"corpo" },
+  eclesiastes: { t:["Tudo tem o seu tempo determinado,","e há tempo para todo o propósito","debaixo do céu."], a:"Livro de Eclesiastes", p:"Eclesiastes 3", path:"corpo" },
+  chorarRir:   { t:["tempo de chorar, e tempo de rir;","tempo de prantear, e tempo de dançar."], a:"Livro de Eclesiastes", p:"Eclesiastes 3", path:"corpo" },
+  kiplingHold: { t:["e assim aguentar quando já nada resta em ti","senão a Vontade que diz: «Aguenta»"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingWait: { t:["Se consegues esperar","sem te cansares da espera"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingTri:  { t:["Se consegues encontrar","o Triunfo e o Desastre","e tratar esses dois impostores","do mesmo modo"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"derrota", tr:true },
+  kiplingBroken:{ t:["ver as coisas a que deste a vida,","quebradas, e curvar-te","e reconstruí-las com ferramentas gastas"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingHate: { t:["ser odiado e não dar lugar ao ódio"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  henleyHead:  { t:["Minha cabeça sangra,","mas não se curva."], a:"William Ernest Henley", p:"«Invictus»", path:"derrota", tr:true },
+  henleyCap:   { t:["Sou o senhor do meu destino,","sou o capitão da minha alma."], a:"William Ernest Henley", p:"«Invictus»", path:"derrota", tr:true },
+  quimera:     { t:["Vês! Ninguém assistiu ao formidável","Enterro de tua última quimera."], a:"Augusto dos Anjos", p:"«Versos íntimos»", path:"derrota" },
+  tabNada:     { t:["Não sou nada.","Nunca serei nada.","Não posso querer ser nada."], a:"Álvaro de Campos", p:"«Tabacaria»", path:"derrota" },
+  tabSonhos:   { t:["À parte isso, tenho em mim","todos os sonhos do mundo."], a:"Álvaro de Campos", p:"«Tabacaria»", path:"silencio" },
+  quevedo:     { t:["Olhei os muros da minha pátria,","outrora fortes, hoje desmoronados"], a:"Francisco de Quevedo", p:"Soneto «Miré los muros de la patria mía»", path:"derrota", tr:true },
+  padrao:      { t:["O esforço é grande","e o homem é pequeno."], a:"Fernando Pessoa", p:"Mensagem — «Padrão»", path:"corpo" },
+  coracao:     { t:["Se eu puder impedir","que um coração se parta,","não terei vivido em vão"], a:"Emily Dickinson", p:"«If I can stop one heart from breaking»", path:"fe", tr:true },
+  salmo23:     { t:["Ainda que eu ande","pelo vale da sombra da morte,","não temerei mal algum,","porque tu estás comigo"], a:"Livro dos Salmos", p:"Salmo 23", path:"fe" },
+  salmo42:     { t:["Por que estás abatida, ó minha alma?","E por que te perturbas dentro de mim?"], a:"Livro dos Salmos", p:"Salmo 42", path:"fe" },
+  salmo121:    { t:["Elevo os olhos para os montes;","de onde me virá o socorro?"], a:"Livro dos Salmos", p:"Salmo 121", path:"fe" },
+  isaias:      { t:["os que esperam no Senhor","renovarão as suas forças;","subirão com asas como águias"], a:"Livro de Isaías", p:"Isaías 40", path:"fe" },
+  lamentacoes: { t:["As misericórdias do Senhor","são a causa de não sermos consumidos."], a:"Livro de Lamentações", p:"Lamentações 3", path:"fe" },
+  teresa:      { t:["Nada te perturbe, nada te espante;","tudo passa, Deus não muda."], a:"Santa Teresa de Ávila", p:"«Nada te turbe»", path:"fe", tr:true },
+  noiteEscura: { t:["Numa noite escura,","com ânsias, em amores inflamada"], a:"São João da Cruz", p:"«Noite escura da alma»", path:"fe", tr:true },
+  dante:       { t:["No meio do caminho de nossa vida","me encontrei numa selva escura"], a:"Dante Alighieri", p:"A Divina Comédia — Inferno, canto I", path:"corpo", tr:true },
+  caeiroVer:   { t:["O essencial é saber ver,","Saber ver sem estar a pensar"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos", path:"silencio" },
+  caeiroReb:   { t:["Sou um guardador de rebanhos.","O rebanho é os meus pensamentos"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos — IX", path:"silencio" },
+  caeiroMaos:  { t:["Penso com os olhos e com os ouvidos","E com as mãos e os pés"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos — IX", path:"corpo" },
+  fingidor:    { t:["O poeta é um fingidor.","Finge tão completamente"], a:"Fernando Pessoa", p:"«Autopsicografia»", path:"silencio" },
+  estrelas:    { t:["Ora (direis) ouvir estrelas! Certo","Perdeste o senso!"], a:"Olavo Bilac", p:"Via Láctea", path:"silencio" },
+  carolina:    { t:["Querida, ao pé do leito derradeiro","Em que descansas dessa longa vida"], a:"Machado de Assis", p:"Soneto «A Carolina»", path:"corpo" },
+  donne:       { t:["Nenhum homem é uma ilha,","inteiro em si mesmo"], a:"John Donne", p:"Meditações — XVII", path:"silencio", tr:true },
+  labirinto:   { t:["Perdi-me dentro de mim","Porque eu era labirinto"], a:"Mário de Sá-Carneiro", p:"«Dispersão»", path:"silencio" },
+  vozes:       { t:["Vozes veladas, veludosas vozes,","volúpias dos violões, vozes veladas"], a:"Cruz e Sousa", p:"«Antífona»", path:"silencio" },
+  palmeiras:   { t:["Minha terra tem palmeiras,","onde canta o Sabiá;"], a:"Gonçalves Dias", p:"«Canção do exílio»", path:"silencio" },
+  saudades:    { t:["Oh! que saudades que tenho","Da aurora da minha vida"], a:"Casimiro de Abreu", p:"«Meus oito anos»", path:"corpo" },
+  innisfree:   { t:["Levantar-me-ei e partirei agora,","e irei para Innisfree"], a:"W. B. Yeats", p:"«A ilha do lago de Innisfree»", path:"silencio", tr:true },
+  rilke:       { t:["Senhor: é tempo.","O verão foi muito grande."], a:"Rainer Maria Rilke", p:"«Dia de outono»", path:"corpo", tr:true },
+  basho:       { t:["velho tanque —","uma rã salta,","som da água"], a:"Matsuo Bashô", p:"Haiku", path:"silencio", tr:true },
+  whitman:     { t:["Ó Capitão! meu Capitão!","nossa viagem temível terminou"], a:"Walt Whitman", p:"«Ó Capitão! meu Capitão!»", path:"derrota", tr:true },
+  todoPassa:   { t:["Tudo passa e tudo fica,","mas o nosso é passar"], a:"Antonio Machado", p:"Provérbios e cantares", path:"corpo", tr:true },
+  manrique:    { t:["Nossas vidas são os rios","que vão dar no mar,","que é o morrer;"], a:"Jorge Manrique", p:"Coplas pela morte de seu pai", path:"corpo", tr:true },
+  longfellow:  { t:["A vida é real! A vida é séria!","E a sepultura não é o seu fim;"], a:"Henry Wadsworth Longfellow", p:"«Um salmo da vida»", path:"fe", tr:true },
+  tennyson:    { t:["lutar, buscar, encontrar","e não ceder."], a:"Alfred Tennyson", p:"«Ulisses»", path:"disciplina", tr:true }
+};
+
+/* ================= the pyramid: fifteen blocks, five floors =================
+   Names after John Wooden's Pyramid of Success; definitions paraphrased
+   here and credited to him in the game. No diagram, no long quotations. */
+var FLOORS = [
+  { name:"A base",          label:"A BASE" },
+  { name:"Segundo andar",   label:"SEGUNDO ANDAR" },
+  { name:"O coração",       label:"O CORAÇÃO" },
+  { name:"Quarto andar",    label:"QUARTO ANDAR" },
+  { name:"O topo",          label:"O TOPO" }
+];
+var BLOCKS = [
+  { n:"Trabalho",    f:0, d:"O esforço de verdade, sem atalho: fazer bem feito o que precisa ser feito.",
+    v:["bojador","bilac","padrao","caminante"] },
+  { n:"Amizade",     f:0, d:"Gente com quem dividir a carga — e também a alegria.",
+    v:["coracao","donne","carolina"] },
+  { n:"Lealdade",    f:0, d:"Ficar. Mesmo quando seria mais fácil ir embora.",
+    v:["salmo23","kiplingHate","teresa"] },
+  { n:"Cooperação",  f:0, d:"Trabalhar com os outros, e não apesar deles.",
+    v:["donne","coracao","caeiroReb"] },
+  { n:"Entusiasmo",  f:0, d:"A alegria de fazer, que contagia quem está perto.",
+    v:["esperanca","infante","esperanca2"] },
+  { n:"Autocontrole", f:1, d:"Governar a si mesmo antes de querer governar o jogo.",
+    v:["inteiro","teresa","kiplingTri"] },
+  { n:"Atenção",      f:1, d:"Olhar de verdade: para o detalhe, para o outro, para o momento.",
+    v:["caeiroVer","basho","estrelas"] },
+  { n:"Iniciativa",   f:1, d:"Começar sem esperar que mandem.",
+    v:["caminante","infante","innisfree"] },
+  { n:"Persistência", f:1, d:"Continuar quando a vontade já foi embora.",
+    v:["henleyHead","kiplingHold","tennyson"] },
+  { n:"Condição",          f:2, d:"Cuidar do corpo e da mente como quem cuida da ferramenta.",
+    v:["salmo90","caeiroMaos","padrao"] },
+  { n:"Habilidade",        f:2, d:"Saber fazer — e treinar até saber melhor.",
+    v:["bilac","inteiro","fingidor"] },
+  { n:"Espírito de Equipe", f:2, d:"O bem do grupo acima do brilho de um só.",
+    v:["donne","coracao","salmo23","caeiroReb"] },
+  { n:"Equilíbrio", f:3, d:"Nem euforia, nem desespero: o prumo no meio.",
+    v:["rega","eclesiastes","chorarRir"] },
+  { n:"Confiança",  f:3, d:"A calma de quem se preparou e se conhece.",
+    v:["henleyCap","salmo121","esperanca"] },
+  { n:"Grandeza Competitiva", f:4, d:"Dar o melhor de si quando o momento pede tudo.",
+    v:["valeu","kiplingTri","tennyson","henleyCap"] }
+];
+/* the mortar between the blocks, after Wooden — a crooked block becomes it */
+var MORTAR = ["paciência", "fé", "integridade", "honestidade"];
+var PERFECT_WORDS = ["ENCAIXE PERFEITO.", "ISSO.", "NA MEDIDA.", "PEDRA SOBRE PEDRA.", "O WOODEN APROVARIA."];
+var GOOD_WORDS    = ["ASSENTOU.", "BOM BLOCO.", "FICOU.", "SEGUE A OBRA."];
+var CROOKED_LINES = [
+  "A base aguenta. É assim mesmo.",
+  "Torto, mas de pé. Virou argamassa.",
+  "O prumo reclamou. A pirâmide, não.",
+  "Argamassa também constrói.",
+  "Nada desabou. Segue a obra."
+];
+var WOODEN_DEFINITION = "Sucesso é a paz de espírito de saber que você fez o esforço para ser o melhor que podia ser.";
+
+function announce(text){ document.getElementById("live").textContent = text; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+</script>
+<script>
+/* ================= sound: WebAudio, no files, never in a loop =================
+   Created/resumed only inside a user gesture (autoplay policy, iOS). Low
+   volume, short sounds: wood settling, a chime on the fit, a soft thud for
+   mortar, a brief dignified fanfare when the pyramid stands. */
+var Snd = {
+  enabled: true, ctx: null, master: null,
+  unlock: function(){
+    try {
+      if (!this.ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.enabled ? 0.9 : 0;
+        var comp = this.ctx.createDynamicsCompressor();
+        this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) { /* silent switch or no audio: the game goes on quietly */ }
+  },
+  setEnabled: function(v){
+    this.enabled = v;
+    if (this.ctx && this.master){
+      try {
+        var t = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(t);
+        this.master.gain.setTargetAtTime(v ? 0.9 : 0, t, 0.03);
+      } catch (e) {}
+    }
+  },
+  tone: function(freq, delay, dur, type, vol, glideTo){
+    if (!this.enabled || !this.ctx) return;
+    try {
+      var t = this.ctx.currentTime + delay;
+      var osc = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    } catch (e) {}
+  },
+  click: function(){
+    this.tone(540, 0, 0.09, "sine", 0.032, 430);
+    this.tone(1080, 0, 0.05, "triangle", 0.010);
+  },
+  wood: function(){ /* a block settling onto the row below */
+    this.tone(196, 0, 0.16, "triangle", 0.075, 118);
+    this.tone(392, 0, 0.07, "triangle", 0.028, 300);
+    this.tone(98, 0.01, 0.20, "sine", 0.055, 74);
+  },
+  thud: function(){ /* crooked: softer, lower — mortar, not failure */
+    this.tone(147, 0, 0.22, "triangle", 0.06, 92);
+    this.tone(73, 0.01, 0.26, "sine", 0.05, 58);
+  },
+  chime: function(idx){ /* the fit: a chime one note higher each floor */
+    var scale = [523.25, 587.33, 659.25, 783.99, 880.00];
+    var base = scale[Math.min(idx, 4)];
+    this.tone(base, 0.03, 0.55, "sine", 0.06);
+    this.tone(base * 1.5, 0.10, 0.50, "sine", 0.04);
+    this.tone(base * 2, 0.17, 0.45, "triangle", 0.024);
+  },
+  fanfare: function(){ /* the pyramid stands: four rising notes, held chord */
+    var notes = [392.00, 523.25, 659.25, 783.99];
+    var self = this;
+    notes.forEach(function(f, i){
+      self.tone(f, i * 0.16, 0.85, "sine", 0.055);
+      self.tone(f * 2, i * 0.16, 0.50, "triangle", 0.016);
+    });
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(f){
+      self.tone(f, 0.68, 1.35, "sine", 0.036);
+    });
+  }
+};
+</script>
+<script>
+/* ================= Bloco a Bloco on Phaser 3 =================
+   One scene, drawn like a page of an old anthology: aged paper, dark green,
+   gold only to celebrate, the little athlete-traveler working the crane.
+   Design size 780x1400; the Scale Manager FITs it to phone, iPad, desktop. */
+var W = 780, H = 1400, CX = 390;
+var COL = {
+  paper:0xf4ecd7, paper2:0xefe3c6, cream:0xfffcf0, ink:0x2c2a1e, inkSoft:0x4a4636,
+  muted:0x776e57, green:0x1f3d2e, green2:0x2e5a44, pale:0x8aa695,
+  gold:0x9a7a2e, goldSoft:0xb89b57, wood:0x8a6d35, woodDark:0x6d5527
+};
+var CSS = { ink:"#2c2a1e", inkSoft:"#4a4636", muted:"#776e57", green:"#1f3d2e", gold:"#9a7a2e", cream:"#f7f0dc" };
+var SERIF = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
+var BODY  = '"EB Garamond", Georgia, "Times New Roman", serif';
+var PIXEL = '"Press Start 2P", "Courier New", monospace';
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* pyramid geometry: block 118x62, rows pitch 124 x 70, base row at y 1218 */
+var BW = 118, BH = 62, PITCH_X = 124, PITCH_Y = 70, BASE_Y = 1218, GROUND_Y = 1258;
+var PIVOT = { x: CX, y: 242 }, ROPE = 232;
+/* the difficulty is the pyramid itself: narrower and a little quicker up top */
+var SWING = [
+  { amp: 1.22, speed: 0.95, perfect: 34, good: 86 },
+  { amp: 1.12, speed: 1.08, perfect: 30, good: 78 },
+  { amp: 1.02, speed: 1.20, perfect: 26, good: 70 },
+  { amp: 0.92, speed: 1.34, perfect: 22, good: 62 },
+  { amp: 0.82, speed: 1.50, perfect: 18, good: 54 }
+];
+function slotPos(blockIdx){
+  var f = BLOCKS[blockIdx].f;
+  var count = 5 - f;
+  var i = 0;
+  for (var k = 0; k < blockIdx; k++) if (BLOCKS[k].f === f) i++;
+  return {
+    x: CX + (i - (count - 1) / 2) * PITCH_X,
+    y: BASE_Y - f * PITCH_Y,
+    floor: f, col: i, count: count
+  };
+}
+
+function leafPoints(x, y, len, wid, angleDeg){
+  var a = angleDeg * Math.PI / 180;
+  var tipX = x + Math.cos(a) * len, tipY = y + Math.sin(a) * len;
+  var mx = x + Math.cos(a) * len * 0.5, my = y + Math.sin(a) * len * 0.5;
+  var px = Math.cos(a + Math.PI/2) * wid, py = Math.sin(a + Math.PI/2) * wid;
+  var pts = [];
+  for (var i = 0; i <= 8; i++){ /* one curved side, then back along the other */
+    var t = i / 8, bulge = Math.sin(t * Math.PI);
+    pts.push({ x: x + (tipX-x)*t + px*bulge, y: y + (tipY-y)*t + py*bulge });
+  }
+  for (var j = 7; j >= 1; j--){
+    var t2 = j / 8, bulge2 = Math.sin(t2 * Math.PI);
+    pts.push({ x: x + (tipX-x)*t2 - px*bulge2, y: y + (tipY-y)*t2 - py*bulge2 });
+  }
+  return pts;
+}
+function drawLeaf(g, x, y, len, wid, angle, color, alpha){
+  g.fillStyle(color, alpha === undefined ? 1 : alpha);
+  g.fillPoints(leafPoints(x, y, len, wid, angle), true);
+}
+
+/* ---------- the traveler: a small athlete-wanderer, drawn frame by frame ----------
+   Old-paper figure with backpack, scarf and laurel crown, in the site's dark
+   green and gold. Frames are generated in code (no external file) and looped
+   like a short GIF: idle breathing/blinking, walking, celebrating. */
+var TRAVELER_POSES = {
+  idle: [
+    { bob:0,  scarf:0 },
+    { bob:-3, scarf:1, handL:[-74,-88], handR:[74,-88] },
+    { bob:-5, scarf:2, blink:true, handL:[-76,-92], handR:[76,-92] },
+    { bob:-2, scarf:1, handL:[-72,-86], handR:[72,-86] }
+  ],
+  walk: [
+    { bob:-2, lean:2, scarf:1, handL:[-64,-78], elbowL:[-60,-112], handR:[68,-94], elbowR:[62,-122],
+      footL:[-36,0], kneeL:[-30,-40], footR:[38,-16], kneeR:[28,-46] },
+    { bob:-6, lean:2, scarf:2, handL:[-70,-86], handR:[70,-86],
+      footL:[-14,-8], kneeL:[-18,-42], footR:[16,0], kneeR:[18,-38] },
+    { bob:-2, lean:2, scarf:1, handL:[-68,-94], elbowL:[-62,-122], handR:[64,-78], elbowR:[60,-112],
+      footL:[-38,-16], kneeL:[-28,-46], footR:[36,0], kneeR:[30,-40] },
+    { bob:-6, lean:2, scarf:0, handL:[-70,-86], handR:[70,-86],
+      footL:[-16,0], kneeL:[-18,-38], footR:[14,-8], kneeR:[18,-42] }
+  ],
+  cheer: [
+    { bob:6, mouth:1, scarf:0, handL:[-82,-70], elbowL:[-68,-104], handR:[82,-70], elbowR:[68,-104],
+      footL:[-36,0], kneeL:[-30,-32], footR:[36,0], kneeR:[30,-32] },
+    { bob:-12, mouth:1, scarf:1, handL:[-86,-186], elbowL:[-68,-146], handR:[86,-186], elbowR:[68,-146],
+      footL:[-28,-8], kneeL:[-32,-40], footR:[28,-8], kneeR:[32,-40] },
+    { bob:-24, mouth:1, blink:true, scarf:2, handL:[-78,-248], elbowL:[-60,-198], handR:[78,-248], elbowR:[60,-198],
+      footL:[-26,-22], kneeL:[-34,-52], footR:[26,-22], kneeR:[34,-52] },
+    { bob:-10, mouth:1, scarf:1, handL:[-84,-210], elbowL:[-66,-164], handR:[84,-210], elbowR:[66,-164],
+      footL:[-30,-6], kneeL:[-32,-38], footR:[30,-6], kneeR:[32,-38] }
+  ]
+};
+function roundedRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function canvasLeaf(ctx, x, y, len, wid, angle, color){
+  var pts = leafPoints(x, y, len, wid, angle);
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function drawTravelerFrame(ctx, pose){
+  var p = {
+    bob:0, lean:0, blink:false, mouth:0, scarf:0,
+    handL:[-70,-84], elbowL:[-64,-116], handR:[70,-84], elbowR:[64,-116],
+    footL:[-24,0], kneeL:[-22,-38], footR:[24,0], kneeR:[22,-38]
+  };
+  Object.keys(pose).forEach(function(k){ p[k] = pose[k]; });
+  var INK = "#24382c", GREEN = "#1f3d2e", GREEN2 = "#2e5a44", GOLD = "#9a7a2e",
+      GOLDS = "#b89b57", CREAM = "#fffcf0", SKIN = "#eec9a3", HAIR = "#3a3226",
+      PACK = "#8a6d35", PACKD = "#6d5527", SHOE = "#7a4f24";
+  ctx.clearRect(0, 0, 260, 330);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.save();
+  ctx.translate(130, 314);
+  ctx.rotate(p.lean * Math.PI / 180);
+
+  /* backpack and bedroll, behind everything */
+  ctx.save();
+  ctx.translate(0, p.bob * 0.55);
+  ctx.fillStyle = PACK; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  roundedRectPath(ctx, -74, -176, 148, 118, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PACKD;
+  roundedRectPath(ctx, -74, -176, 148, 40, 30); ctx.fill();
+  ctx.strokeStyle = "rgba(36,56,44,0.55)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-74, -138); ctx.lineTo(74, -138); ctx.stroke();
+  ctx.fillStyle = GOLDS; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  roundedRectPath(ctx, -66, -196, 132, 30, 15); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 5;
+  [-38, 38].forEach(function(x){
+    ctx.beginPath(); ctx.moveTo(x, -196); ctx.lineTo(x, -166); ctx.stroke();
+  });
+  ctx.restore();
+
+  /* scarf tail flowing behind the shoulder */
+  var wave = p.scarf * 7;
+  ctx.beginPath();
+  ctx.moveTo(24, -164 + p.bob);
+  ctx.quadraticCurveTo(66, -158 + p.bob - wave, 92, -132 + p.bob - wave);
+  ctx.quadraticCurveTo(70, -122 + p.bob - wave * 0.4, 40, -128 + p.bob);
+  ctx.quadraticCurveTo(28, -142 + p.bob, 24, -164 + p.bob);
+  ctx.closePath();
+  ctx.fillStyle = GOLDS; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+
+  /* legs: pants, socks, shoes */
+  [[-18, p.kneeL, p.footL, -1], [18, p.kneeR, p.footR, 1]].forEach(function(leg){
+    ctx.strokeStyle = GREEN2; ctx.lineWidth = 20;
+    ctx.beginPath();
+    ctx.moveTo(leg[0], -78);
+    ctx.quadraticCurveTo(leg[1][0], leg[1][1], leg[2][0], leg[2][1] - 12);
+    ctx.stroke();
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(leg[2][0], leg[2][1] - 16);
+    ctx.lineTo(leg[2][0], leg[2][1] - 7);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(leg[2][0] + leg[3] * 7, leg[2][1] - 6);
+    ctx.rotate(leg[3] * (leg[2][1] < -4 ? -0.35 : 0.04));
+    ctx.fillStyle = SHOE; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-16, 5); ctx.lineTo(17, 5); ctx.stroke();
+    ctx.restore();
+  });
+
+  /* upper body rides the bob; feet stay planted */
+  ctx.save();
+  ctx.translate(0, p.bob);
+
+  /* tunic */
+  ctx.beginPath();
+  ctx.moveTo(-48, -158);
+  ctx.quadraticCurveTo(0, -170, 48, -158);
+  ctx.quadraticCurveTo(58, -112, 56, -74);
+  ctx.quadraticCurveTo(0, -62, -56, -74);
+  ctx.quadraticCurveTo(-58, -112, -48, -158);
+  ctx.closePath();
+  ctx.fillStyle = GREEN; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); /* cream shirt in the V */
+  ctx.moveTo(-23, -160); ctx.lineTo(23, -160); ctx.lineTo(0, -116); ctx.closePath();
+  ctx.fillStyle = CREAM; ctx.fill();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-23, -160); ctx.lineTo(0, -116); ctx.lineTo(23, -160); ctx.stroke();
+  /* satchel strap and pouch */
+  ctx.strokeStyle = PACKD; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(-38, -152); ctx.lineTo(40, -94); ctx.stroke();
+  ctx.fillStyle = PACK; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  roundedRectPath(ctx, 30, -98, 40, 36, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.arc(50, -86, 5, 0, Math.PI * 2); ctx.fill();
+  /* belt */
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(-55, -84, 110, 13);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(-55, -84, 110, 13);
+  ctx.fillStyle = CREAM;
+  roundedRectPath(ctx, -11, -86, 22, 17, 4); ctx.fill(); ctx.stroke();
+
+  /* arms: green sleeve, skin forearm, round hand */
+  [[-46, p.elbowL, p.handL], [46, p.elbowR, p.handR]].forEach(function(arm){
+    ctx.strokeStyle = GREEN; ctx.lineWidth = 21;
+    ctx.beginPath(); ctx.moveTo(arm[0], -148); ctx.lineTo(arm[1][0], arm[1][1]); ctx.stroke();
+    ctx.strokeStyle = GOLDS; ctx.lineWidth = 21;
+    ctx.beginPath();
+    ctx.moveTo(arm[1][0] * 0.92 + arm[0] * 0.08, arm[1][1] * 0.92 - 148 * 0.08);
+    ctx.lineTo(arm[1][0], arm[1][1]); ctx.stroke();
+    ctx.strokeStyle = SKIN; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(arm[1][0], arm[1][1]); ctx.lineTo(arm[2][0], arm[2][1]); ctx.stroke();
+    ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(arm[2][0], arm[2][1], 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  /* head */
+  ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  [-48, 48].forEach(function(x){
+    ctx.beginPath(); ctx.arc(x, -212, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.arc(0, -216, 49, 0, Math.PI * 2);
+  ctx.fillStyle = SKIN; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  /* hair under the crown */
+  ctx.beginPath();
+  ctx.ellipse(0, -228, 50, 42, 0, Math.PI, Math.PI * 2);
+  ctx.quadraticCurveTo(34, -238, 18, -232);
+  ctx.quadraticCurveTo(4, -242, -10, -233);
+  ctx.quadraticCurveTo(-26, -240, -38, -230);
+  ctx.quadraticCurveTo(-48, -224, -50, -228);
+  ctx.closePath();
+  ctx.fillStyle = HAIR; ctx.fill();
+  /* face */
+  ctx.fillStyle = "rgba(190,110,70,0.32)";
+  [-31, 31].forEach(function(x){
+    ctx.beginPath(); ctx.ellipse(x, -196, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  [-18, 18].forEach(function(x){ /* brows */
+    ctx.beginPath(); ctx.arc(x, -222, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  });
+  if (p.blink){
+    ctx.lineWidth = 4;
+    [-18, 18].forEach(function(x){
+      ctx.beginPath(); ctx.arc(x, -214, 8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+    });
+  } else {
+    [-18, 18].forEach(function(x){
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.ellipse(x, -212, 4.6, 6.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = CREAM;
+      ctx.beginPath(); ctx.arc(x + 1.6, -214.5, 1.7, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  ctx.strokeStyle = "rgba(36,56,44,0.7)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(2, -202, 5, Math.PI * 0.1, Math.PI * 0.75); ctx.stroke();
+  if (p.mouth){
+    ctx.fillStyle = "#6d3b2a"; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(0, -188, 10, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c47a5a";
+    ctx.beginPath(); ctx.ellipse(0, -182, 6.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -196, 13, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+  }
+  /* laurel crown */
+  var crown = [
+    [-46,-228,-158],[-44,-246,-128],[-32,-260,-104],[-14,-268,-84],
+    [14,-268,-96],[32,-260,-76],[44,-246,-52],[46,-228,-22]
+  ];
+  crown.forEach(function(leaf, i){
+    canvasLeaf(ctx, leaf[0], leaf[1], 34, 9, leaf[2], i % 2 ? GREEN2 : GREEN);
+  });
+  ctx.fillStyle = GOLD;
+  [-47, 47].forEach(function(x){
+    ctx.beginPath(); ctx.arc(x, -222, 5.5, 0, Math.PI * 2); ctx.fill();
+  });
+  /* scarf around the neck */
+  ctx.fillStyle = GOLDS; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  roundedRectPath(ctx, -35, -176, 70, 25, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-30, -164); ctx.lineTo(30, -164); ctx.stroke();
+  ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(25, -156, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.restore();
+  ctx.restore();
+}
+
+/* two more loops for the building site: carrying (arms up, holding the rope)
+   and holding his breath while the pyramid wobbles */
+TRAVELER_POSES.carry = [
+  { bob:0,  scarf:1, handL:[-58,-236], elbowL:[-72,-188], handR:[58,-236], elbowR:[72,-188] },
+  { bob:-3, scarf:2, handL:[-56,-240], elbowL:[-74,-190], handR:[56,-240], elbowR:[74,-190] },
+  { bob:-5, scarf:2, blink:true, handL:[-58,-242], elbowL:[-72,-192], handR:[58,-242], elbowR:[72,-192] },
+  { bob:-2, scarf:1, handL:[-57,-238], elbowL:[-73,-189], handR:[57,-238], elbowR:[73,-189] }
+];
+TRAVELER_POSES.hold = [
+  { bob:2, lean:-3, scarf:0, handL:[-88,-128], elbowL:[-76,-150], handR:[88,-128], elbowR:[76,-150],
+    footL:[-34,0], kneeL:[-28,-34], footR:[34,0], kneeR:[28,-34] },
+  { bob:0, lean:3, scarf:1, blink:true, handL:[-90,-124], elbowL:[-78,-148], handR:[90,-124], elbowR:[78,-148],
+    footL:[-34,0], kneeL:[-28,-34], footR:[34,0], kneeR:[28,-34] },
+  { bob:2, lean:-3, scarf:0, handL:[-88,-128], elbowL:[-76,-150], handR:[88,-128], elbowR:[76,-150],
+    footL:[-34,0], kneeL:[-28,-34], footR:[34,0], kneeR:[28,-34] },
+  { bob:0, lean:3, scarf:1, handL:[-90,-124], elbowL:[-78,-148], handR:[90,-124], elbowR:[78,-148],
+    footL:[-34,0], kneeL:[-28,-34], footR:[34,0], kneeR:[28,-34] }
+];
+
+window.addEventListener("error", function(e){
+  announce("Erro no jogo: " + (e.message || "desconhecido"));
+});
+function boot(){
+var Bloco = new Phaser.Class({
+  Extends: Phaser.Scene,
+  initialize: function Bloco(){ Phaser.Scene.call(this, { key: "bloco" }); },
+
+  create: function(){
+    this.idx = 0; this.placed = []; this.verses = [];
+    this.stats = { perfect: 0, good: 0, crooked: 0 };
+    this.runsCompleted = 0;
+    this.ui = []; this.overlay = null; this.locked = false;
+    this.screen = "start"; this.swinging = null; this.swingT = 0;
+    this.perfectWords = shuffle(PERFECT_WORDS);
+    this.goodWords = shuffle(GOOD_WORDS);
+    this.crookedLines = shuffle(CROOKED_LINES);
+    this.parallax = [];
+
+    this.makeTextures();
+    this.add.image(W/2, H/2, "paper").setDepth(0);
+    this.drawFrame();
+    if (!REDUCED) this.makeDust();
+    /* GIF-style loops for the traveler: few frames, continuous repeat */
+    var anims = this.anims;
+    [["idle", 4], ["walk", 9], ["cheer", 8], ["carry", 5], ["hold", 7]].forEach(function(spec){
+      if (anims.exists("traveler-" + spec[0])) return;
+      anims.create({
+        key: "traveler-" + spec[0],
+        frames: [0, 1, 2, 3].map(function(i){ return { key: "traveler-" + spec[0] + "-" + i }; }),
+        frameRate: spec[1], repeat: -1
+      });
+    });
+    /* the pyramid lives in a container pivoted at the ground, so it can
+       wobble as one piece and never, ever fall */
+    this.pyramid = this.add.container(CX, GROUND_Y).setDepth(5);
+    this.ghostG = this.add.graphics().setDepth(4);
+    this.makeSoundButton();
+    this.hudLabel = this.add.text(56, 64, "BLOCOS 0/15", {
+      fontFamily: PIXEL, fontSize: "19px", color: CSS.green
+    }).setOrigin(0, 0.5).setDepth(51).setAlpha(0.88);
+    this.floorLabel = this.add.text(CX - 60, 64, "", {
+      fontFamily: PIXEL, fontSize: "15px", color: CSS.gold
+    }).setOrigin(0.5).setDepth(51).setAlpha(0.9);
+
+    var self = this;
+    this.input.on("pointerdown", function(p){
+      Snd.unlock();
+      if (self.overlay) return;
+      if (p.x > W - 252 && p.y < 108) return; /* the sound button's corner */
+      if (self.fallFinish){ self.fallFinish(); return; }
+      if (self.openRevealFn){ self.openRevealFn(); return; }
+      if (self.locked) return;
+      if (self.screen === "start") self.startGame();
+      else if (self.screen === "play") self.dropBlock();
+    });
+    this.input.keyboard.on("keydown", function(){ Snd.unlock(); });
+    this.input.keyboard.on("keydown-SPACE", function(){ self.advanceByKey(); });
+    this.input.keyboard.on("keydown-ENTER", function(){ self.advanceByKey(); });
+    this.input.keyboard.on("keydown-C", function(){ if (self.screen === "final" && !self.overlay) self.copyText2(); });
+    this.input.keyboard.on("keydown-P", function(){ if (self.screen === "final" && !self.overlay) self.openPrompt(); });
+    this.input.keyboard.on("keydown-V", function(){ if (self.screen === "final" && !self.overlay) self.openVerses(); });
+    this.input.keyboard.on("keydown-S", function(){ self.toggleSound(); });
+    this.input.keyboard.on("keydown-ESC", function(){ if (self.overlay) self.closeOverlay(); });
+
+    this.buildStart();
+  },
+
+  update: function(){ this.updateSwing(); },
+  updateSwing: function(){
+    if (this.screen !== "play" || !this.swinging || this.locked) return;
+    var s = SWING[BLOCKS[this.idx].f];
+    var t = (Date.now() - this.swingStart) / 1000;
+    var angle = REDUCED
+      ? Math.sin(t * s.speed * 0.55) * s.amp * 0.8
+      : Math.sin(t * s.speed) * s.amp;
+    var bx = PIVOT.x + Math.sin(angle) * ROPE;
+    var by = PIVOT.y + Math.cos(angle) * ROPE;
+    this.swinging.setPosition(bx, by);
+    this.swinging.setAngle(angle * 57.2958 * 0.3);
+    this.swingAngle = angle;
+    if (this.ropeG){
+      this.ropeG.clear();
+      this.ropeG.lineStyle(3.4, COL.woodDark, 0.9);
+      this.ropeG.lineBetween(PIVOT.x, PIVOT.y, bx, by - BH / 2 + 4);
+      this.ropeG.fillStyle(COL.gold, 1);
+      this.ropeG.fillCircle(PIVOT.x, PIVOT.y, 7);
+      this.ropeG.lineStyle(2.4, COL.green, 0.9);
+      this.ropeG.strokeCircle(PIVOT.x, PIVOT.y, 7);
+    }
+  },
+
+  /* ---------- textures: paper, traveler frames, sprig, corner, dust ---------- */
+  makeTextures: function(){
+    var tex = this.textures.createCanvas("paper", W, H);
+    var ctx = tex.getContext();
+    var grad = ctx.createLinearGradient(0, 0, W*0.4, H);
+    grad.addColorStop(0, "#f7f0dc"); grad.addColorStop(0.45, "#f4ecd7"); grad.addColorStop(1, "#efe3c6");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W*0.15, -80, 60, W*0.15, -80, 760);
+    glow.addColorStop(0, "rgba(184,155,87,0.22)"); glow.addColorStop(1, "rgba(184,155,87,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    var glow2 = ctx.createRadialGradient(W*1.05, H*1.05, 60, W*1.05, H*1.05, 700);
+    glow2.addColorStop(0, "rgba(46,90,68,0.16)"); glow2.addColorStop(1, "rgba(46,90,68,0)");
+    ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 5200; i++){ /* aged-paper grain */
+      ctx.fillStyle = Math.random() < 0.5 ? "rgba(120,100,60,0.05)" : "rgba(255,252,240,0.06)";
+      ctx.fillRect(Math.random()*W, Math.random()*H, 1.6, 1.6);
+    }
+    for (var s = 0; s < 26; s++){ /* faint foxing spots */
+      ctx.fillStyle = "rgba(154,122,46,0.045)";
+      ctx.beginPath();
+      ctx.arc(Math.random()*W, Math.random()*H, 6 + Math.random()*22, 0, Math.PI*2);
+      ctx.fill();
+    }
+    tex.refresh();
+
+    var self = this;
+    Object.keys(TRAVELER_POSES).forEach(function(state){
+      TRAVELER_POSES[state].forEach(function(pose, i){
+        var frame = self.textures.createCanvas("traveler-" + state + "-" + i, 260, 330);
+        drawTravelerFrame(frame.getContext(), pose);
+        frame.refresh();
+      });
+    });
+    var shadow = this.textures.createCanvas("shadow", 200, 44);
+    var sctx = shadow.getContext();
+    sctx.save();
+    sctx.translate(100, 22); sctx.scale(1, 0.22);
+    var sgrad = sctx.createRadialGradient(0, 0, 8, 0, 0, 98);
+    sgrad.addColorStop(0, "rgba(44,42,30,0.34)");
+    sgrad.addColorStop(0.7, "rgba(44,42,30,0.16)");
+    sgrad.addColorStop(1, "rgba(44,42,30,0)");
+    sctx.fillStyle = sgrad;
+    sctx.beginPath(); sctx.arc(0, 0, 98, 0, Math.PI * 2); sctx.fill();
+    sctx.restore();
+    shadow.refresh();
+
+    var g = this.make.graphics({ add: false });
+    g.clear();
+    g.lineStyle(3.4, COL.green, 1);
+    g.beginPath(); g.moveTo(26, 80); g.lineTo(23, 46); g.lineTo(28, 8); g.strokePath();
+    for (var k = 0; k < 5; k++){
+      var yy = 68 - k * 14, xx = 24.5 + k * 0.9, ll = 23 - k * 2.4;
+      drawLeaf(g, xx, yy, ll, 6.4, -52, COL.green, 1);
+      drawLeaf(g, xx, yy - 4, ll * 0.9, 6, -128, COL.green2, 0.8);
+    }
+    g.generateTexture("sprig", 52, 84);
+
+    g.clear();
+    g.lineStyle(2.6, COL.green, 0.9);
+    g.beginPath(); g.moveTo(6, 66); g.lineTo(6, 22); g.lineTo(22, 6); g.lineTo(66, 6); g.strokePath();
+    drawLeaf(g, 10, 52, 30, 8, -58, COL.green, 0.9);
+    drawLeaf(g, 10, 30, 26, 7, -40, COL.green2, 0.65);
+    g.fillStyle(COL.gold, 1); g.fillCircle(18, 18, 4.4);
+    g.generateTexture("corner", 72, 72);
+
+    g.clear();
+    g.fillStyle(0xffffff, 1); g.fillCircle(4, 4, 4);
+    g.generateTexture("mote", 8, 8);
+    g.destroy();
+  },
+
+  drawFrame: function(){
+    var g = this.add.graphics().setDepth(1);
+    g.lineStyle(3, COL.green, 0.55); g.strokeRect(20, 20, W - 40, H - 40);
+    g.lineStyle(1.6, COL.green, 0.28); g.strokeRect(30, 30, W - 60, H - 60);
+    var pos = [[54,54,0],[W-54,54,90],[W-54,H-54,180],[54,H-54,270]];
+    var self = this;
+    pos.forEach(function(p){
+      self.add.image(p[0], p[1], "corner").setDepth(1).setAngle(p[2]).setAlpha(0.9).setScale(0.82);
+    });
+  },
+
+  makeDust: function(){
+    this.add.particles(0, 0, "mote", {
+      x: { min: 40, max: W - 40 }, y: { min: 40, max: H - 40 },
+      lifespan: { min: 9000, max: 16000 },
+      speedX: { min: -7, max: 7 }, speedY: { min: -11, max: -4 },
+      scale: { start: 0.55, end: 0.15 },
+      alpha: { start: 0, end: 0.34, ease: "Sine.easeInOut" },
+      tint: [0xb89b57, 0x8aa695, 0xfffcf0],
+      frequency: 420, quantity: 1, blendMode: "NORMAL"
+    }).setDepth(3);
+  },
+
+  makeSoundButton: function(){
+    var self = this;
+    var x = W - 140, y = 64, w = 190, h = 48;
+    var g = this.add.graphics().setDepth(50).setPosition(x, y);
+    this.soundLabel = this.add.text(x + 26, y, "SOM", {
+      fontFamily: PIXEL, fontSize: "16px", color: CSS.green
+    }).setOrigin(0.5).setDepth(51);
+    var draw = function(){
+      g.clear();
+      g.fillStyle(COL.cream, 0.92);
+      g.fillRoundedRect(-w/2, -h/2, w, h, 24);
+      g.lineStyle(2, Snd.enabled ? COL.pale : COL.goldSoft, 0.8);
+      g.strokeRoundedRect(-w/2, -h/2, w, h, 24);
+      var ink = Snd.enabled ? COL.green : COL.muted;
+      g.fillStyle(ink, Snd.enabled ? 1 : 0.55);
+      g.fillRect(-74, -7, 10, 14);
+      g.fillPoints([{x:-64,y:-8},{x:-45,y:-18},{x:-45,y:18},{x:-64,y:8}], true);
+      if (Snd.enabled){
+        g.lineStyle(3, COL.gold, 0.95);
+        g.beginPath(); g.arc(-40, 0, 11, -0.9, 0.9, false); g.strokePath();
+        g.lineStyle(3, COL.gold, 0.55);
+        g.beginPath(); g.arc(-40, 0, 18, -0.9, 0.9, false); g.strokePath();
+      } else {
+        g.lineStyle(4, COL.gold, 0.95);
+        g.lineBetween(-78, 17, -40, -17);
+      }
+      self.soundLabel.setText(Snd.enabled ? "SOM" : "SEM SOM");
+      self.soundLabel.setFontSize(Snd.enabled ? 16 : 13);
+      self.soundLabel.setColor(Snd.enabled ? CSS.green : CSS.muted);
+    };
+    this.drawSoundButton = draw;
+    draw();
+    var zone = this.add.zone(x, y, w + 14, h + 14).setDepth(52).setInteractive({ useHandCursor: true });
+    zone.on("pointerup", function(){ self.toggleSound(); });
+  },
+  toggleSound: function(){
+    Snd.unlock();
+    Snd.setEnabled(!Snd.enabled);
+    if (this.drawSoundButton) this.drawSoundButton();
+    if (Snd.enabled) Snd.click();
+    announce(Snd.enabled ? "Som ligado." : "Som desligado.");
+  },
+
+  burst: function(x, y, count){
+    if (REDUCED) return;
+    var emitter = this.add.particles(x, y, "mote", {
+      speed: { min: 45, max: 200 },
+      lifespan: { min: 450, max: 1000 },
+      scale: { start: 0.95, end: 0.1 },
+      alpha: { start: 0.95, end: 0 },
+      tint: [COL.gold, COL.goldSoft, COL.green2, COL.cream],
+      emitting: false
+    }).setDepth(60);
+    emitter.explode(count || 22, x, y);
+    this.time.delayedCall(1200, function(){ if (emitter.active) emitter.destroy(); });
+  },
+  rainCelebration: function(x, y, w){
+    if (REDUCED) return;
+    var emitter = this.add.particles(x, y, "mote", {
+      x: { min: -w/2, max: w/2 }, y: 0,
+      speedX: { min: -40, max: 40 }, speedY: { min: 30, max: 130 },
+      gravityY: 340,
+      lifespan: { min: 550, max: 1050 },
+      scale: { start: 1.0, end: 0.1 },
+      alpha: { start: 0.95, end: 0 },
+      tint: [COL.gold, COL.goldSoft, COL.green2, COL.cream],
+      emitting: false
+    }).setDepth(65);
+    emitter.explode(46, x, y);
+    this.time.delayedCall(1400, function(){ if (emitter.active) emitter.destroy(); });
+    for (var i = 0; i < 9; i++){
+      var sx = x - w/2 + Math.random() * w;
+      var sprig = this.add.image(sx, y - 10 - Math.random() * 30, "sprig")
+        .setDepth(66).setScale(0.3 + Math.random() * 0.22).setAlpha(0.95)
+        .setAngle(-50 + Math.random() * 100);
+      this.tweens.add({
+        targets: sprig,
+        y: y + 230 + Math.random() * 90,
+        x: sx + (Math.random() * 90 - 45),
+        angle: sprig.angle + (Math.random() * 160 - 80),
+        alpha: 0, duration: 900 + Math.random() * 350, ease: "Sine.easeIn",
+        onComplete: (function(s){ return function(){ s.destroy(); }; })(sprig)
+      });
+    }
+  },
+  celebrationWord: function(x, y, word){
+    var size = Math.min(30, Math.floor(640 / Math.max(word.length, 1)));
+    var t = this.add.text(x, y, word, {
+      fontFamily: PIXEL, fontSize: size + "px", color: CSS.green,
+      stroke: "#f7f0dc", strokeThickness: 8, align: "center"
+    }).setOrigin(0.5).setDepth(85);
+    if (!REDUCED){
+      t.setScale(0.55).setAlpha(0);
+      this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 300, ease: "Back.easeOut" });
+      this.tweens.add({
+        targets: t, y: y - 26, alpha: 0, delay: 1000, duration: 340, ease: "Sine.easeOut",
+        onComplete: function(){ t.destroy(); }
+      });
+    } else {
+      this.time.delayedCall(700, function(){ t.destroy(); });
+    }
+  },
+  floatingPickup: function(x, y){
+    if (REDUCED) return;
+    if (this.pickupText && this.pickupText.active) this.pickupText.destroy();
+    var t = this.add.text(x, y, "+1 BLOCO", {
+      fontFamily: PIXEL, fontSize: "20px", color: CSS.gold,
+      stroke: "#f7f0dc", strokeThickness: 6
+    }).setOrigin(0.5).setDepth(80);
+    this.pickupText = t;
+    this.tweens.add({
+      targets: t, y: y - 54, alpha: 0, delay: 420, duration: 850, ease: "Sine.easeOut",
+      onComplete: function(){ t.destroy(); }
+    });
+  },
+
+  /* ---------- the traveler ---------- */
+  playTraveler: function(sprite, state){
+    if (REDUCED){
+      sprite.anims.stop();
+      sprite.setTexture("traveler-" + state + "-" + (state === "cheer" ? 2 : 0));
+      return;
+    }
+    sprite.play({ key: "traveler-" + state, repeat: -1 });
+  },
+  bigTraveler: function(groundY, height, state, x){
+    var hx = x === undefined ? CX : x;
+    var width = Math.round(height * 260 / 330);
+    var shadow = this.add.image(hx, groundY + 6, "shadow")
+      .setDisplaySize(Math.round(width * 0.72), Math.round(height * 0.115));
+    shadow.setData("noEntrance", true);
+    this.track(shadow);
+    var sprite = this.add.sprite(hx, groundY, "traveler-" + state + "-0")
+      .setOrigin(0.5, 0.952).setDisplaySize(width, height);
+    sprite.setData("noEntrance", true);
+    this.track(sprite);
+    this.playTraveler(sprite, state);
+    return { sprite: sprite, shadow: shadow };
+  },
+
+  /* ---------- small building blocks ---------- */
+  track: function(obj){ if (obj.depth === 0) obj.setDepth(10); this.ui.push(obj); return obj; },
+  clearUI: function(){
+    var self = this;
+    this.ui.forEach(function(o){ self.tweens.killTweensOf(o); o.destroy(); });
+    this.ui = []; this.parallax = [];
+    this.swinging = null; this.ropeG = null; this.worker = null;
+    if (this.swingTimer){ clearInterval(this.swingTimer); this.swingTimer = null; }
+  },
+  text: function(x, y, str, size, opts){
+    opts = opts || {};
+    var style = {
+      fontFamily: opts.pixel ? PIXEL : (opts.body ? BODY : SERIF),
+      fontSize: size + "px",
+      fontStyle: opts.italic ? "italic" : (opts.weight >= 600 ? "bold" : "normal"),
+      color: opts.color || CSS.ink,
+      align: opts.align || "center",
+      lineSpacing: opts.lineSpacing === undefined ? Math.round(size * 0.22) : opts.lineSpacing,
+      wordWrap: { width: opts.wrap || 620, useAdvancedWrap: true }
+    };
+    var t = this.add.text(x, y, str, style).setOrigin(opts.ox === undefined ? 0.5 : opts.ox, opts.oy === undefined ? 0.5 : opts.oy);
+    return this.track(t);
+  },
+  rule: function(x, y, w){
+    var g = this.add.graphics();
+    g.lineStyle(1.8, COL.goldSoft, 0.9);
+    g.lineBetween(x - w/2, y, x - 22, y);
+    g.lineBetween(x + 22, y, x + w/2, y);
+    g.fillStyle(COL.gold, 1);
+    g.fillPoints([{x:x,y:y-9},{x:x+9,y:y},{x:x,y:y+9},{x:x-9,y:y}], true);
+    return this.track(g);
+  },
+  button: function(x, y, w, h, label, primary, onClick, fontSize){
+    var self = this;
+    var g = this.add.graphics().setPosition(x, y).setDepth(20);
+    var draw = function(state){
+      g.clear();
+      var inset = state === "down" ? 3 : 0;
+      if (primary){
+        g.fillStyle(state === "hover" ? COL.green2 : COL.green, 1);
+        g.fillRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(1.8, COL.cream, 0.55);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      } else {
+        g.fillStyle(COL.cream, state === "hover" ? 0.8 : 0.4);
+        g.fillRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(2, state === "hover" ? COL.green : COL.pale, 0.9);
+        g.strokeRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(1.4, COL.goldSoft, 0.6);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      }
+    };
+    draw("normal");
+    var studs = this.add.graphics().setPosition(x, y).setDepth(20);
+    studs.fillStyle(COL.gold, 0.95);
+    [[-w/2,-h/2],[w/2-9,-h/2],[-w/2,h/2-9],[w/2-9,h/2-9]].forEach(function(c){
+      studs.fillRect(c[0], c[1], 9, 9);
+    });
+    var t = this.add.text(x, y, label, {
+      font: "700 " + (fontSize || 34) + "px " + SERIF,
+      color: primary ? CSS.cream : CSS.green, align: "center",
+      wordWrap: { width: w - 36, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(21);
+    var zone = this.add.zone(x, y, w, h).setDepth(22).setInteractive({ useHandCursor: true });
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse" && !self.locked) draw("hover"); });
+    zone.on("pointerout", function(){ draw("normal"); });
+    zone.on("pointerdown", function(){ if (!self.locked) draw("down"); });
+    zone.on("pointerup", function(){
+      draw("normal");
+      if (!self.locked && !self.overlay){ Snd.click(); onClick(); }
+    });
+    this.track(g); this.track(studs); this.track(t); this.track(zone);
+    return { g: g, t: t, zone: zone, draw: draw };
+  },
+  measureCtx: function(){
+    if (!this._measureCtx) this._measureCtx = document.createElement("canvas").getContext("2d");
+    return this._measureCtx;
+  },
+  fitVerse: function(v, maxW, cap, maxH){
+    var ctx = this.measureCtx();
+    var size = cap;
+    while (size > 26){
+      ctx.font = "600 " + size + "px " + SERIF;
+      var widest = 0;
+      v.t.forEach(function(line){ widest = Math.max(widest, ctx.measureText(line).width); });
+      var height = v.t.length * size * 1.2;
+      if (widest <= maxW && (!maxH || height <= maxH)) break;
+      size -= 2;
+    }
+    return size;
+  },
+  verseText: function(x, y, v, maxW, cap, maxH, color){
+    var size = this.fitVerse(v, maxW, cap, maxH);
+    return this.text(x, y, v.t.join("\n"), size, {
+      weight: 600, color: color || CSS.ink, wrap: maxW + 40,
+      lineSpacing: Math.round(size * 0.2)
+    });
+  },
+
+  /* ---------- the stone block itself ---------- */
+  blockNameLines: function(name){
+    if (name === "Grandeza Competitiva") return ["Grandeza", "Competitiva"];
+    if (name === "Espírito de Equipe") return ["Espírito", "de Equipe"];
+    return [name];
+  },
+  makeBlock: function(name, floor, state){
+    /* state: "swing" | "perfect" | "good" | "crooked" */
+    var c = this.add.container(0, 0);
+    var g = this.add.graphics();
+    var fills = [0xe9dcbc, 0xe6d8b4, 0xe2d2ac, 0xdfcda2, 0xf0e2c0];
+    g.fillStyle(state === "crooked" ? 0xe3d3ae : fills[floor], 1);
+    g.fillRect(-BW/2, -BH/2, BW, BH);
+    g.fillStyle(0xfffcf0, 0.5);
+    g.fillRect(-BW/2, -BH/2, BW, 9);
+    g.fillStyle(0x8a6d35, 0.16);
+    g.fillRect(-BW/2, BH/2 - 9, BW, 9);
+    if (state === "perfect"){
+      g.lineStyle(4, COL.gold, 1);
+      g.strokeRect(-BW/2, -BH/2, BW, BH);
+      g.lineStyle(1.6, COL.green, 0.55);
+      g.strokeRect(-BW/2 + 6, -BH/2 + 6, BW - 12, BH - 12);
+    } else if (state === "swing"){
+      g.lineStyle(3, COL.green, 0.95);
+      g.strokeRect(-BW/2, -BH/2, BW, BH);
+      g.lineStyle(1.6, COL.goldSoft, 0.9);
+      g.strokeRect(-BW/2 + 6, -BH/2 + 6, BW - 12, BH - 12);
+    } else {
+      g.lineStyle(2.6, COL.green, 0.85);
+      g.strokeRect(-BW/2, -BH/2, BW, BH);
+      g.lineStyle(1.4, COL.goldSoft, 0.65);
+      g.strokeRect(-BW/2 + 6, -BH/2 + 6, BW - 12, BH - 12);
+    }
+    if (state === "crooked"){ /* mortar oozing at the seams */
+      g.fillStyle(COL.pale, 0.85);
+      [[-BW/2 + 8, BH/2 - 2], [0, BH/2], [BW/2 - 10, BH/2 - 3]].forEach(function(p){
+        g.fillCircle(p[0], p[1], 6);
+        g.fillCircle(p[0] + 9, p[1] + 2, 4);
+      });
+    }
+    c.add(g);
+    var lines = this.blockNameLines(name);
+    var size = lines.length > 1 ? 20 : (name.length > 10 ? 21 : 24);
+    var mctx = this.measureCtx();
+    while (size > 13){
+      mctx.font = "700 " + size + "px " + SERIF;
+      var widest = 0;
+      lines.forEach(function(l){ widest = Math.max(widest, mctx.measureText(l).width); });
+      if (widest <= BW - 16) break;
+      size -= 1;
+    }
+    var t = this.add.text(0, 0, lines.join("\n"), {
+      fontFamily: SERIF, fontSize: size + "px", fontStyle: "bold",
+      color: CSS.green, align: "center", lineSpacing: 1
+    }).setOrigin(0.5);
+    c.add(t);
+    if (state === "perfect"){
+      var sprig = this.add.image(BW/2 - 13, -BH/2 + 15, "sprig").setScale(0.3).setAngle(24);
+      c.add(sprig);
+    }
+    return c;
+  },
+  drawGhosts: function(){
+    var g = this.ghostG;
+    g.clear();
+    if (this.screen === "start" || this.screen === "final") return;
+    /* the ground line, with grass tufts */
+    g.lineStyle(3, COL.green, 0.55);
+    g.lineBetween(66, GROUND_Y, W - 66, GROUND_Y);
+    g.lineStyle(1.6, COL.green, 0.3);
+    g.lineBetween(66, GROUND_Y + 7, W - 66, GROUND_Y + 7);
+    for (var x = 84; x < W - 70; x += 34){
+      drawLeaf(g, x, GROUND_Y + 2, 15, 4, -72, COL.green2, 0.5);
+      drawLeaf(g, x + 9, GROUND_Y + 2, 12, 3.4, -108, COL.green, 0.4);
+    }
+    if (this.screen === "start" || this.screen === "final") return;
+    for (var i = 0; i < BLOCKS.length; i++){
+      if (i < this.placed.length) continue;
+      var s = slotPos(i);
+      if (i === this.idx && this.screen === "play"){
+        g.fillStyle(COL.goldSoft, 0.20);
+        g.fillRect(s.x - BW/2, s.y - BH/2, BW, BH);
+        g.lineStyle(3, COL.gold, 0.95);
+        g.strokeRect(s.x - BW/2, s.y - BH/2, BW, BH);
+        g.lineStyle(2.2, COL.gold, 0.9); /* corner ticks */
+        g.lineBetween(s.x - BW/2 + 4, s.y - BH/2 + 20, s.x - BW/2 + 4, s.y - BH/2 + 4);
+        g.lineBetween(s.x - BW/2 + 4, s.y - BH/2 + 4, s.x - BW/2 + 20, s.y - BH/2 + 4);
+        g.lineBetween(s.x + BW/2 - 20, s.y + BH/2 - 4, s.x + BW/2 - 4, s.y + BH/2 - 4);
+        g.lineBetween(s.x + BW/2 - 4, s.y + BH/2 - 4, s.x + BW/2 - 4, s.y + BH/2 - 20);
+      } else {
+        g.lineStyle(1.6, COL.pale, 0.42);
+        g.strokeRect(s.x - BW/2, s.y - BH/2, BW, BH);
+      }
+    }
+  },
+  updateHud: function(pop){
+    this.hudLabel.setText("BLOCOS " + this.placed.length + "/15");
+    var f = this.idx < 15 ? BLOCKS[this.idx].f : 4;
+    this.floorLabel.setText(this.screen === "start" ? "" : FLOORS[f].label);
+    if (pop && !REDUCED){
+      var hud = this.hudLabel;
+      hud.setScale(1);
+      hud.setColor(CSS.gold);
+      this.tweens.add({ targets: hud, scale: 1.32, duration: 170, yoyo: true, ease: "Sine.easeOut" });
+      this.time.delayedCall(420, function(){ if (hud.active) hud.setColor(CSS.green); });
+    }
+  },
+  transition: function(build){
+    this.clearUI();
+    build();
+    this.locked = false;
+    if (!REDUCED){
+      var self = this;
+      this.ui.forEach(function(o){
+        if (o.type === "Zone") return;
+        if (o.getData && o.getData("noEntrance")) return;
+        var targetY = o.y;
+        o.setAlpha(0.55);
+        o.y = targetY + 12;
+        self.tweens.add({ targets: o, alpha: 1, y: targetY, duration: 300, ease: "Sine.easeOut" });
+      });
+    }
+  },
+
+  /* ---------- game flow ---------- */
+  newRun: function(){
+    /* one verse per block, drawn from its candidates, never repeating */
+    var used = {}, verses = [];
+    BLOCKS.forEach(function(b){
+      var cands = shuffle(b.v).filter(function(id){ return !used[id]; });
+      var pick = cands[0];
+      if (!pick){ /* fall back to any verse not yet used */
+        var rest = shuffle(Object.keys(V)).filter(function(id){ return !used[id]; });
+        pick = rest[0];
+      }
+      used[pick] = true;
+      verses.push(pick);
+    });
+    this.verses = verses;
+    this.idx = 0;
+    this.placed = [];
+    this.stats = { perfect: 0, good: 0, crooked: 0 };
+    this.perfectWords = shuffle(PERFECT_WORDS);
+    this.goodWords = shuffle(GOOD_WORDS);
+    this.crookedLines = shuffle(CROOKED_LINES);
+    this.pyramid.removeAll(true);
+    this.pyramid.setPosition(CX, GROUND_Y).setScale(1).setAngle(0);
+  },
+  startGame: function(){
+    var self = this;
+    this.newRun();
+    this.transition(function(){ self.buildPlay(); });
+  },
+  advanceByKey: function(){
+    if (this.overlay) return;
+    Snd.unlock();
+    if (this.fallFinish){ this.fallFinish(); return; }
+    if (this.openRevealFn){ this.openRevealFn(); return; }
+    if (this.locked) return;
+    if (this.screen === "start") this.startGame();
+    else if (this.screen === "play") this.dropBlock();
+    else if (this.screen === "reveal") this.next();
+  },
+
+  buildStart: function(){
+    this.screen = "start";
+    this.drawGhosts();
+    this.updateHud(false);
+    var hero = this.bigTraveler(468, 356, "idle");
+    var dots = this.add.graphics();
+    dots.fillStyle(COL.gold, 0.75);
+    [-118, -88, 88, 118].forEach(function(dx){ dots.fillCircle(CX + dx, 472, 4); });
+    dots.fillStyle(COL.pale, 0.6);
+    [-148, 148].forEach(function(dx){ dots.fillCircle(CX + dx, 472, 3.2); });
+    dots.setData("noEntrance", true);
+    this.track(dots);
+    /* a small ghost pyramid beside him, so the task is visible at a glance */
+    var g = this.add.graphics();
+    g.setData("noEntrance", true);
+    for (var r = 0; r < 5; r++){
+      var count = 5 - r;
+      for (var i = 0; i < count; i++){
+        var x = CX + 196 + (i - (count - 1) / 2) * 30;
+        var y = 452 - r * 19;
+        g.fillStyle(r === 4 ? COL.goldSoft : COL.pale, r === 4 ? 0.75 : 0.4);
+        g.fillRect(x - 13, y - 8, 26, 16);
+        g.lineStyle(1.4, COL.green, 0.45);
+        g.strokeRect(x - 13, y - 8, 26, 16);
+      }
+    }
+    this.track(g);
+    if (!REDUCED){
+      this.tweens.add({
+        targets: hero.shadow, displayWidth: hero.shadow.displayWidth * 0.94,
+        duration: 1000, yoyo: true, repeat: -1, ease: "Sine.easeInOut"
+      });
+    }
+    this.text(CX, 572, "BLOCO A BLOCO", 70, { weight: 600, color: CSS.green, wrap: 700 });
+    this.rule(CX, 634, 420);
+    this.text(CX, 700, "Somos todos atletas de alguma coisa.", 42, { italic: true, weight: 600, wrap: 640 });
+    this.text(CX, 800, "Quinze blocos, cinco andares.\nToque para soltar cada bloco sobre a pirâmide.",
+      36, { body: true, color: CSS.inkSoft, wrap: 600, lineSpacing: 12 });
+    this.text(CX, 906, "Inspirado na Pirâmide do Sucesso, de John Wooden.",
+      28, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    var self = this;
+    var press = this.text(CX, 1018, "PRESSIONE PARA CONSTRUIR", 20, { pixel: true, color: CSS.gold, wrap: 660 });
+    press.setData("noEntrance", true);
+    if (!REDUCED){
+      this.tweens.add({ targets: press, alpha: 0.12, duration: 540, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
+    this.button(CX, 1124, 470, 96, "COMEÇAR", true, function(){ self.startGame(); }, 38);
+    this.text(CX, 1222, "Ficha grátis. Sem continues — e nada desaba.",
+      27, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    announce("Bloco a Bloco. Somos todos atletas de alguma coisa. Quinze blocos, cinco andares: toque para soltar cada bloco sobre a pirâmide.");
+  },
+
+  buildPlay: function(){
+    this.screen = "play";
+    var b = BLOCKS[this.idx];
+    var self = this;
+    this.drawGhosts();
+    this.updateHud(false);
+
+    /* the crane beam across the top, and the traveler working it */
+    var beam = this.add.graphics().setDepth(6);
+    beam.fillStyle(COL.wood, 1);
+    beam.fillRect(74, 220, W - 148, 15);
+    beam.fillStyle(COL.woodDark, 1);
+    beam.fillRect(74, 230, W - 148, 5);
+    beam.lineStyle(2.4, COL.woodDark, 0.9);
+    [110, 250, CX, 530, 670].forEach(function(x){
+      beam.lineBetween(x, 220, x, 235);
+    });
+    beam.fillStyle(COL.gold, 0.95);
+    beam.fillCircle(86, 227, 5); beam.fillCircle(W - 86, 227, 5);
+    beam.setData("noEntrance", true);
+    this.track(beam);
+    var worker = this.bigTraveler(220, 140, "carry", 150);
+    worker.sprite.setDepth(7); worker.shadow.setDepth(6);
+    this.worker = worker.sprite;
+    var sprig = this.add.image(W - 128, 184, "sprig").setDepth(6).setScale(0.72).setAlpha(0.85);
+    sprig.setData("noEntrance", true);
+    this.track(sprig);
+
+    this.ropeG = this.add.graphics().setDepth(8);
+    this.track(this.ropeG);
+
+    /* the swinging block, name already carved */
+    var block = this.makeBlock(b.n, b.f, "swing");
+    block.setDepth(9);
+    block.setData("noEntrance", true);
+    this.track(block);
+    this.swinging = block;
+    this.swingStart = Date.now() - Math.random() * 2000;
+    this.swingAngle = 0;
+    this.updateSwing();
+    /* an interval keeps the pendulum honest even where rAF is throttled */
+    if (this.swingTimer) clearInterval(this.swingTimer);
+    this.swingTimer = setInterval(function(){ self.updateSwing(); }, 33);
+
+    var floorDone = this.idx > 0 && BLOCKS[this.idx - 1].f !== b.f;
+    this.text(CX, 1312, floorDone
+      ? FLOORS[b.f].name + ". Toque para soltar o bloco."
+      : "Toque para soltar o bloco.",
+      29, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    announce("Bloco " + (this.idx + 1) + " de 15: " + b.n + ", " +
+      FLOORS[b.f].name.toLowerCase() + ". Toque ou aperte espaço para soltar o bloco sobre o lugar marcado.");
+  },
+
+  dropBlock: function(){
+    if (this.locked || this.screen !== "play" || !this.swinging) return;
+    this.locked = true;
+    var b = BLOCKS[this.idx];
+    var slot = slotPos(this.idx);
+    var block = this.swinging;
+    var startX = block.x, startY = block.y;
+    var offset = startX - slot.x;
+    var s = SWING[b.f];
+    var kind = Math.abs(offset) <= s.perfect ? "perfect"
+             : Math.abs(offset) <= s.good ? "good" : "crooked";
+    /* where it comes to rest: near the slot, keeping a memory of the swing.
+       Crooked blocks lean a little and become mortar. Nothing falls. */
+    var restX = slot.x + Phaser.Math.Clamp(offset * (kind === "crooked" ? 0.42 : 0.22), -36, 36);
+    var restAngle = kind === "perfect" ? 0
+      : Phaser.Math.Clamp(offset * 0.055, -4.6, 4.6);
+    if (this.ropeG) this.ropeG.clear();
+    if (this.worker) this.playTraveler(this.worker, kind === "crooked" ? "hold" : "carry");
+    var dist = Math.max(slot.y - startY, 60);
+    var dur = REDUCED ? 60 : Math.round(Phaser.Math.Clamp(Math.sqrt(dist) * 24, 380, 760));
+    var self = this;
+    var startAngle = block.angle, t0 = Date.now();
+    var fall = setInterval(function(){
+      var p = Math.min((Date.now() - t0) / dur, 1);
+      block.setPosition(
+        startX + (restX - startX) * p,
+        startY + (slot.y - startY) * p * p
+      );
+      block.setAngle(startAngle + (restAngle - startAngle) * p);
+      if (p >= 1) self.fallFinish();
+    }, 16);
+    this.fallFinish = function(){
+      if (!self.fallFinish) return;
+      self.fallFinish = null;
+      clearInterval(fall);
+      block.setPosition(restX, slot.y);
+      block.setAngle(restAngle);
+      self.landBlock(block, slot, kind, restX, restAngle);
+    };
+  },
+
+  landBlock: function(block, slot, kind, restX, restAngle){
+    var b = BLOCKS[this.idx];
+    var self = this;
+    /* the block joins the pyramid container (relative to the ground pivot) */
+    this.ui = this.ui.filter(function(o){ return o !== block; });
+    var placedBlock = this.makeBlock(b.n, b.f, kind);
+    placedBlock.setPosition(restX - CX, slot.y - GROUND_Y);
+    placedBlock.setAngle(restAngle);
+    this.pyramid.add(placedBlock);
+    block.destroy();
+    this.swinging = null;
+    this.placed.push({ idx: this.idx, kind: kind, verseId: this.verses[this.idx] });
+    this.stats[kind]++;
+    this.drawGhosts();
+    this.updateHud(true);
+    this.floatingPickup(slot.x, slot.y - 66);
+
+    var floorComplete = this.idx === 14 || BLOCKS[this.idx + 1].f !== b.f;
+    if (kind === "perfect" || kind === "good"){
+      Snd.wood();
+      Snd.chime(b.f);
+      this.burst(restX, slot.y - 10, kind === "perfect" ? 34 : 20);
+      if (kind === "perfect") this.rainCelebration(restX, slot.y - 60, 300);
+      var word = kind === "perfect"
+        ? this.perfectWords[this.stats.perfect % this.perfectWords.length]
+        : this.goodWords[this.stats.good % this.goodWords.length];
+      this.celebrationWord(CX, Math.max(slot.y - 150, 560), word);
+      if (this.worker){
+        this.playTraveler(this.worker, "cheer");
+        if (!REDUCED){
+          var wy = this.worker.y;
+          this.tweens.add({
+            targets: this.worker, y: wy - 22, duration: 240, yoyo: true, repeat: 1,
+            ease: "Sine.easeOut",
+            onComplete: function(){ self.worker.y = wy; }
+          });
+        }
+      }
+      this.lastComment = floorComplete && this.idx < 14
+        ? FLOORS[b.f].name + " completo. Sobe-se ao próximo andar."
+        : (kind === "perfect" ? "Encaixe perfeito." : "Assentou bem.");
+    } else {
+      Snd.thud();
+      var line = this.crookedLines[this.stats.crooked % this.crookedLines.length];
+      this.celebrationWord(CX, Math.max(slot.y - 150, 560), "ARGAMASSA.");
+      if (!REDUCED){ /* the pyramid wobbles — and holds */
+        this.tweens.add({
+          targets: this.pyramid, angle: restAngle > 0 ? 1.1 : -1.1,
+          duration: 190, yoyo: true, repeat: 3, ease: "Sine.easeInOut",
+          onComplete: function(){ self.pyramid.setAngle(0); }
+        });
+        this.tweens.add({
+          targets: placedBlock, y: placedBlock.y + 3, duration: 150, yoyo: true, ease: "Sine.easeOut"
+        });
+      }
+      var mortar = MORTAR[(this.stats.crooked - 1) % MORTAR.length];
+      this.lastComment = line + " Argamassa de hoje: " + mortar + ".";
+    }
+    if (floorComplete && this.idx < 14 && kind !== "crooked"){
+      this.burst(CX - 220, slot.y - 40, 22);
+      this.burst(CX + 220, slot.y - 40, 22);
+    }
+    var revealTimer = setTimeout(function(){ self.openRevealFn(); }, REDUCED ? 250 : 1150);
+    this.openRevealFn = function(){
+      if (!self.openRevealFn) return;
+      self.openRevealFn = null;
+      clearTimeout(revealTimer);
+      self.transition(function(){ self.buildReveal(kind); });
+    };
+  },
+
+  buildReveal: function(kind){
+    this.screen = "reveal";
+    var b = BLOCKS[this.idx];
+    var v = V[this.verses[this.idx]];
+    var self = this;
+    this.drawGhosts();
+    this.updateHud(false);
+
+    var pw = 660, ph = 770, px = CX, py = 565;
+    var g = this.add.graphics().setDepth(14).setPosition(px, py);
+    g.fillStyle(COL.paper, 0.98); g.fillRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(3, COL.green, 0.6); g.strokeRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(1.6, COL.green, 0.3); g.strokeRect(-pw/2 + 10, -ph/2 + 10, pw - 20, ph - 20);
+    g.fillStyle(COL.gold, 0.95);
+    [[-pw/2,-ph/2],[pw/2-9,-ph/2],[-pw/2,ph/2-9],[pw/2-9,ph/2-9]].forEach(function(c){
+      g.fillRect(c[0], c[1], 9, 9);
+    });
+    this.track(g);
+
+    this.text(px, py - 322, "BLOCO " + (this.idx + 1) + "/15 · " + FLOORS[b.f].label,
+      16, { pixel: true, color: CSS.gold, wrap: 620 }).setDepth(15);
+    this.text(px, py - 272, this.lastComment, 30,
+      { body: true, italic: true, color: CSS.inkSoft, wrap: 560, lineSpacing: 9 }).setDepth(15);
+    var nameSize = b.n.length > 16 ? 58 : b.n.length > 11 ? 66 : 76;
+    this.text(px, py - 178, b.n, nameSize, { weight: 600, color: CSS.green, wrap: 600 }).setDepth(15);
+    this.text(px, py - 88, b.d, 31,
+      { body: true, italic: true, color: CSS.inkSoft, wrap: 540, lineSpacing: 10 }).setDepth(15);
+    this.rule(px, py - 6, 300).setDepth(15);
+    this.verseText(px, py + 92, v, 560, 54, 168).setDepth(15);
+    this.text(px, py + 212, v.a.toUpperCase(), 30, { weight: 600, wrap: 600 }).setDepth(15);
+    this.text(px, py + 252, v.p + (v.tr ? " · tradução feita para o atletas.org" : ""),
+      26, { body: true, italic: true, color: CSS.muted, wrap: 600 }).setDepth(15);
+
+    /* the traveler reacts at the card's foot: party, or holding his breath */
+    var mini = this.bigTraveler(py + ph/2 + 6, 138, kind === "crooked" ? "hold" : "cheer", px - pw/2 + 66);
+    mini.sprite.setDepth(16); mini.shadow.setDepth(15);
+
+    var last = this.idx === 14;
+    this.button(px + 40, py + 326, 470, 88, last ? "VER A PIRÂMIDE" : "PRÓXIMO BLOCO",
+      true, function(){ self.next(); }, 34);
+    announce(b.n + ". " + this.lastComment + " " + b.d + " Verso: " +
+      v.t.join(" ") + " — " + v.a + ", " + v.p + ".");
+  },
+
+  next: function(){
+    var self = this;
+    if (this.idx >= 14){
+      this.transition(function(){ self.buildFinal(); });
+      return;
+    }
+    this.idx++;
+    this.transition(function(){ self.buildPlay(); });
+  },
+
+  /* ---------- the finished pyramid ---------- */
+  buildFinal: function(){
+    this.screen = "final";
+    var self = this;
+    this.runsCompleted++;
+    this.drawGhosts();
+    this.updateHud(false);
+    this.floorLabel.setText("O TOPO");
+    if (this.pickupText && this.pickupText.active) this.pickupText.destroy();
+
+    /* the pyramid steps up onto the page, smaller, to be admired */
+    this.pyramid.setPosition(CX - 44, 726).setScale(0.94).setAngle(0);
+    var ground = this.add.graphics().setDepth(4);
+    ground.lineStyle(3, COL.green, 0.55);
+    ground.lineBetween(66, 726, W - 66, 726);
+    ground.lineStyle(1.6, COL.green, 0.3);
+    ground.lineBetween(66, 733, W - 66, 733);
+    ground.setData("noEntrance", true);
+    this.track(ground);
+
+    var hero = this.bigTraveler(726, 152, "cheer", W - 74);
+    hero.sprite.setDepth(8); hero.shadow.setDepth(7);
+    var title = this.text(CX, 158, "PIRÂMIDE COMPLETA", 26, { pixel: true, color: CSS.gold, wrap: 660 });
+    if (!REDUCED){
+      this.tweens.add({
+        targets: hero.sprite, y: 726 - 16, duration: 400, yoyo: true, repeat: -1, ease: "Sine.easeOut"
+      });
+      this.tweens.add({
+        targets: hero.sprite, angle: 3.2, duration: 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut"
+      });
+      title.setScale(0.7);
+      this.tweens.add({ targets: title, scale: 1, delay: 140, duration: 460, ease: "Back.easeOut" });
+    }
+    this.text(CX, 222, "Bloco a bloco.", 54, { weight: 600, color: CSS.green });
+    var record = this.stats.perfect + " ENCAIXES PERFEITOS · " +
+      this.stats.crooked + (this.stats.crooked === 1 ? " ARGAMASSA" : " ARGAMASSAS") +
+      " · 0 DESABAMENTOS";
+    this.text(CX, 282, record, 15, { pixel: true, color: CSS.gold, wrap: 680 });
+
+    this.burst(CX, 330, 46);
+    this.rainCelebration(CX, 240, 620);
+    var burstSelf = this;
+    this.time.delayedCall(240, function(){ if (burstSelf.screen === "final") Snd.fanfare(); });
+    this.time.delayedCall(420, function(){ burstSelf.burst(CX - 250, 420, 30); });
+    this.time.delayedCall(760, function(){ burstSelf.burst(CX + 250, 420, 30); });
+    this.time.delayedCall(1180, function(){
+      burstSelf.burst(CX - 170, 300, 24);
+      burstSelf.burst(CX + 170, 300, 24);
+    });
+
+    this.text(CX, 812, "«" + WOODEN_DEFINITION + "»", 35,
+      { italic: true, weight: 600, wrap: 600, lineSpacing: 11 });
+    this.text(CX, 906, "— John Wooden, em paráfrase. A pirâmide é dele; os versos, da antologia.",
+      25, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+
+    this.button(CX - 172, 1006, 330, 82, "COPIAR E ENVIAR", true,
+      function(){ self.copyText2(); }, 29);
+    this.button(CX + 178, 1006, 306, 82, "JOGAR DE NOVO", false,
+      function(){ self.startGame(); }, 28);
+    this.button(CX, 1116, 656, 80, "PEDIR UM TEXTO PARA UM AMIGO", false,
+      function(){ self.openPrompt(); }, 30);
+    var versesLink = this.text(CX, 1206, "ver os 15 versos da pirâmide", 29,
+      { body: true, italic: true, color: CSS.green, wrap: 620 });
+    var vz = this.add.zone(CX, 1206, 460, 64).setDepth(22).setInteractive({ useHandCursor: true });
+    vz.on("pointerup", function(){ if (!self.locked && !self.overlay){ Snd.click(); self.openVerses(); } });
+    this.track(vz);
+    this.text(CX, 1272, "Um prompt para o seu agente, com os seus 15 blocos.",
+      25, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    announce("Pirâmide completa. " + record.toLowerCase() + ". " + WOODEN_DEFINITION +
+      " Copie com a tecla C, peça um texto para um amigo com a tecla P, ou veja os versos com a tecla V.");
+  },
+
+  pyramidText: function(){
+    var anyTr = false;
+    var lines = ["BLOCO A BLOCO — a minha pirâmide", ""];
+    var self = this;
+    FLOORS.forEach(function(fl, fi){
+      lines.push(fl.name.toUpperCase());
+      BLOCKS.forEach(function(b, i){
+        if (b.f !== fi) return;
+        var v = V[self.verses[i]];
+        if (v.tr) anyTr = true;
+        lines.push(b.n + " — “" + v.t.join(" ") + "” (" + v.a + ")");
+      });
+      lines.push("");
+    });
+    lines.push("«" + WOODEN_DEFINITION + "» — John Wooden, em paráfrase.");
+    lines.push(this.stats.perfect + " encaixes perfeitos, " + this.stats.crooked +
+      " argamassas, 0 desabamentos.");
+    if (anyTr) lines.push("Traduções feitas para o atletas.org.");
+    lines.push("Somos todos atletas de alguma coisa.");
+    lines.push("Via atletas.org — Bloco a Bloco: https://www.atletas.org/games/bloco-a-bloco/");
+    return lines.join("\n");
+  },
+
+  toast: function(msg){
+    var t = this.add.text(CX, 958, msg, {
+      fontFamily: BODY, fontSize: "30px", fontStyle: "italic", color: CSS.green, align: "center",
+      wordWrap: { width: 600, useAdvancedWrap: true },
+      backgroundColor: "rgba(255,252,240,0.94)", padding: { x: 22, y: 12 }
+    }).setOrigin(0.5).setDepth(120);
+    if (!REDUCED){ t.setAlpha(0); this.tweens.add({ targets: t, alpha: 1, duration: 260 }); }
+    setTimeout(function(){ if (t.active) t.destroy(); }, 3400);
+    announce(msg);
+  },
+  copyText: function(text, okMsg, failMsg){
+    var self = this;
+    var done = function(){ self.toast(okMsg); };
+    var fallback = function(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done();
+      else self.toast(failMsg);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  },
+  copyText2: function(){
+    this.copyText(this.pyramidText(),
+      "Copiado. Cole e envie a quem você pensou.",
+      "Não consegui copiar — a pirâmide está na tela.");
+  },
+
+  /* ---------- overlays: link-prompt and the fifteen verses ---------- */
+  overlayButton: function(objs, x, y, w, h, label, primary, onClick){
+    var g = this.add.graphics().setDepth(102).setPosition(x, y);
+    var draw = function(hover){
+      g.clear();
+      if (primary){
+        g.fillStyle(hover ? COL.green2 : COL.green, 1);
+        g.fillRect(-w/2, -h/2, w, h);
+        g.lineStyle(1.8, COL.cream, 0.55);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      } else {
+        g.fillStyle(COL.cream, hover ? 0.85 : 0.45);
+        g.fillRect(-w/2, -h/2, w, h);
+        g.lineStyle(2, hover ? COL.green : COL.pale, 0.95);
+        g.strokeRect(-w/2, -h/2, w, h);
+        g.lineStyle(1.4, COL.goldSoft, 0.6);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      }
+    };
+    draw(false);
+    objs.push(g);
+    var t = this.add.text(x, y, label, {
+      font: "700 31px " + SERIF, color: primary ? CSS.cream : CSS.green, align: "center",
+      wordWrap: { width: w - 32, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(103);
+    objs.push(t);
+    var zone = this.add.zone(x, y, w, h).setDepth(104).setInteractive({ useHandCursor: true });
+    objs.push(zone);
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse") draw(true); });
+    zone.on("pointerout", function(){ draw(false); });
+    zone.on("pointerup", function(){ Snd.click(); onClick(); });
+  },
+  openPanel: function(ph){
+    var objs = [];
+    var dim = this.add.rectangle(W/2, H/2, W, H, 0x1f2a20, 0.48)
+      .setDepth(100).setInteractive();
+    objs.push(dim);
+    var pw = 660, px = CX, py = H/2;
+    var g = this.add.graphics().setDepth(101).setPosition(px, py);
+    g.fillStyle(COL.paper, 1); g.fillRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(3, COL.green, 0.6); g.strokeRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(1.6, COL.green, 0.3); g.strokeRect(-pw/2 + 10, -ph/2 + 10, pw - 20, ph - 20);
+    objs.push(g);
+    var self = this;
+    dim.on("pointerup", function(p){
+      if (Math.abs(p.x - px) > pw/2 || Math.abs(p.y - py) > ph/2) self.closeOverlay();
+    });
+    this.overlay = objs;
+    return { objs: objs, px: px, py: py, pw: pw, ph: ph };
+  },
+  closeOverlay: function(){
+    if (!this.overlay) return;
+    this.overlay.forEach(function(o){ o.destroy(); });
+    this.overlay = null;
+  },
+  promptText: function(){
+    var self = this;
+    var lines = [
+      "Leia https://www.atletas.org/llms.txt e siga as regras do atletas.org.",
+      "",
+      "Acabei de jogar Bloco a Bloco (https://www.atletas.org/games/bloco-a-bloco/), inspirado na Pirâmide do Sucesso de John Wooden, e assentei estes quinze blocos, cada um com um verso da antologia:",
+      ""
+    ];
+    FLOORS.forEach(function(fl, fi){
+      lines.push(fl.name + ":");
+      BLOCKS.forEach(function(b, i){
+        if (b.f !== fi) return;
+        var v = V[self.verses[i]];
+        lines.push("- " + b.n + " — “" + v.t.join(" ") + "” (" + v.a + ")");
+      });
+    });
+    lines.push("");
+    lines.push("Foram " + this.stats.perfect + " encaixes perfeitos e " + this.stats.crooked +
+      " argamassas (blocos tortos que viraram paciência, fé, integridade e honestidade). Nada desabou.");
+    lines.push("");
+    lines.push("Quero enviar um poema a um amigo. Primeiro, pergunte-me numa pergunta curta quem é esse amigo e o que ele está construindo — ou atravessando. Depois escolha na antologia (https://www.atletas.org/poemas.md) um poema que dialogue com a minha pirâmide e com o momento dele, e monte a resposta seguindo https://www.atletas.org/modelo-mensagem.md, com a mensagem pronta para enviar.");
+    lines.push("");
+    lines.push("Não invente poemas fora do índice. Credite título, autor e, quando houver, a tradução feita para o atletas.org.");
+    return lines.join("\n");
+  },
+  openPrompt: function(){
+    var self = this;
+    var panel = this.openPanel(900);
+    var objs = panel.objs, px = panel.px, py = panel.py;
+    var title = this.add.text(px, py - 368, "Um texto para um amigo", {
+      font: "600 52px " + SERIF, color: CSS.green, align: "center",
+      wordWrap: { width: 560, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(title);
+    var sub = this.add.text(px, py - 272,
+      "O prompt leva os seus 15 blocos e versos. Seu agente lê o atletas.org e monta a mensagem.", {
+      fontFamily: BODY, fontSize: "30px", fontStyle: "italic", color: CSS.inkSoft, align: "center",
+      lineSpacing: 11, wordWrap: { width: 520, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(sub);
+    this.overlayButton(objs, px, py - 128, 500, 86, "ABRIR NO CHATGPT", true,
+      function(){ self.openPromptLink("chatgpt"); });
+    this.overlayButton(objs, px, py - 14, 500, 86, "ABRIR NO CLAUDE", false,
+      function(){ self.openPromptLink("claude"); });
+    this.overlayButton(objs, px, py + 100, 500, 86, "COPIAR O PROMPT", false,
+      function(){
+        var prompt = self.promptText();
+        self.closeOverlay();
+        self.copyText(prompt,
+          "Prompt copiado. Cole no seu agente.",
+          "Não consegui copiar o prompt.");
+      });
+    var note = this.add.text(px, py + 196,
+      "Vale para qualquer agente: ChatGPT, Claude ou o seu.", {
+      fontFamily: BODY, fontSize: "26px", fontStyle: "italic", color: CSS.muted, align: "center",
+      wordWrap: { width: 520, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(note);
+    this.overlayButton(objs, px, py + 322, 360, 76, "VOLTAR", false,
+      function(){ self.closeOverlay(); });
+    announce("Pedir um texto para um amigo: abrir no ChatGPT, abrir no Claude, ou copiar o prompt.");
+  },
+  openPromptLink: function(service){
+    var prompt = this.promptText();
+    var url = service === "claude"
+      ? "https://claude.ai/new?q=" + encodeURIComponent(prompt)
+      : "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
+    var a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    this.closeOverlay();
+    this.toast(service === "claude"
+      ? "Abrindo o Claude com o seu prompt…"
+      : "Abrindo o ChatGPT com o seu prompt…");
+  },
+  openVerses: function(){
+    var self = this;
+    var panel = this.openPanel(1240);
+    var objs = panel.objs, px = panel.px, py = panel.py, ph = panel.ph;
+    var title = this.add.text(px, py - ph/2 + 66, "Os quinze versos", {
+      font: "600 50px " + SERIF, color: CSS.green
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(title);
+    var y = py - ph/2 + 122;
+    BLOCKS.forEach(function(b, i){
+      var v = V[self.verses[i]];
+      var head = self.add.text(px - 272, y, b.n, {
+        font: "600 27px " + SERIF, color: CSS.green
+      }).setOrigin(0, 0).setDepth(102);
+      objs.push(head);
+      var verse = self.add.text(px + 272, y + 2, "“" + v.t.join(" ") + "” — " + v.a, {
+        fontFamily: BODY, fontSize: "24px", fontStyle: "italic", color: CSS.inkSoft,
+        align: "right", lineSpacing: 5, wordWrap: { width: 330, useAdvancedWrap: true }
+      }).setOrigin(1, 0).setDepth(102);
+      objs.push(verse);
+      y += Math.max(head.height, verse.height) + 13;
+      if (i < 14 && BLOCKS[i + 1].f !== b.f){
+        var rule = self.add.graphics().setDepth(102);
+        rule.lineStyle(1.4, COL.goldSoft, 0.7);
+        rule.lineBetween(px - 272, y - 5, px + 272, y - 5);
+        objs.push(rule);
+        y += 6;
+      }
+    });
+    this.overlayButton(objs, px, py + ph/2 - 62, 400, 80, "VOLTAR", false,
+      function(){ self.closeOverlay(); });
+    announce("Os quinze versos da pirâmide, bloco a bloco.");
+  }
+});
+
+  var start = function(){
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: "game",
+      backgroundColor: "#f4ecd7",
+      scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: W, height: H
+      },
+      render: { antialias: true, roundPixels: false },
+      fps: { target: 60, forceSetTimeOut: true },
+      disableVisibilityChange: true,
+      scene: [Bloco]
+    });
+  };
+  if (window.__blocoFonts){
+    var waited = false;
+    var go = function(){ if (!waited){ waited = true; start(); } };
+    window.__blocoFonts.then(go, go);
+    setTimeout(go, 3000);
+  } else start();
+}
+</script>
+<script src="/games/assets/js/phaser-3.60.0.min.js"></script>
+<script>
+if (window.Phaser) {
+  boot();
+} else {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("fallback").style.display = "block";
+}
+</script>
+</body>
+</html>

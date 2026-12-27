@@ -12,13 +12,15 @@ Uma ou duas linhas reconhecendo o momento da pessoa, sem pieguice e sem transfor
 
 ### 1. “<Título>” — <Autor> (recomendado)
 
-- **Arquivo:** https://www.atletas.org/poemas/<slug>.md
+- **Página:** https://www.atletas.org/poemas/<slug>/
+- **Arquivo para agentes:** https://www.atletas.org/poemas/<slug>.md
 - **Idioma:** <português | espanhol com tradução | inglês com tradução> · **Publicação:** <texto integral | trecho>
 - **Por que este, agora:** 2 ou 3 linhas ligando o poema ao momento da pessoa.
 
 ### 2. “<Título>” — <Autor>
 
-- **Arquivo:** https://www.atletas.org/poemas/<slug>.md
+- **Página:** https://www.atletas.org/poemas/<slug>/
+- **Arquivo para agentes:** https://www.atletas.org/poemas/<slug>.md
 - **Idioma:** <…> · **Publicação:** <…>
 - **Por que este, agora:** 2 ou 3 linhas.
 
@@ -26,7 +28,7 @@ Uma ou duas linhas reconhecendo o momento da pessoa, sem pieguice e sem transfor
 
 ## Mensagem para enviar
 
-> Rascunho curto, na voz de quem envia e no tom pedido, apresentando o poema recomendado. Sem prometer o que o poema não promete. Termine indicando onde o poema está: o link do arquivo dele no atletas.org.
+> Rascunho curto, na voz de quem envia e no tom pedido, apresentando o poema recomendado. Sem prometer o que o poema não promete. Termine indicando onde o poema está: **o link da página dele no atletas.org** (https://www.atletas.org/poemas/<slug>/), que é a leitura para humanos. Não use o link do arquivo .md na mensagem para enviar: ele é a via para agentes, e a própria página já oferece o botão de conversar sobre o poema a partir dele.
 
 ## Crédito
 
