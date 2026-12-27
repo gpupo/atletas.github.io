@@ -9,13 +9,17 @@
   <link rel="canonical" href="https://www.atletas.org/poemas/vida-es-sueno/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="text/plain" title="atletas.org para agentes" href="/llms.txt">
+  
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  
   <link rel="stylesheet" href="/assets/css/atletas.css">
   <script src="/assets/js/atletas.js" defer></script>
 </head>
 <body data-site-url="https://www.atletas.org" data-baseurl="" data-total-poemas="62">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <g id="louro-folha">
@@ -78,18 +82,66 @@
       <svg class="logo-nouveau" viewBox="0 0 460 120" aria-hidden="true"><use href="#logo-nouveau"/></svg>
     </a>
     <nav aria-label="Navegação principal">
-      <a href="/#manifesto">Manifesto</a>
-      <a href="/#caminhos">Caminhos</a>
-      <a href="/#leituras">Leituras</a>
-      <a href="/um-poema-para-alguem/">Para alguém</a>
-      <a href="/metodo/">Método</a>
-      <a href="/para-agentes/">Para agentes</a>
+      
+
+
+
+
+  <a href="/#manifesto">Manifesto</a> <a href="/#caminhos">Caminhos</a> <a href="/#leituras">Leituras</a> <a href="/um-poema-para-alguem/">Para alguém</a>
+
+<a href="/games/">Jogos</a>
+
     </nav>
+    <button class="btn ghost menu-toggle" aria-controls="menu" aria-expanded="false" aria-haspopup="dialog"><span aria-hidden="true">☰</span> Menu</button>
   </div>
   <div class="lanes" aria-hidden="true"></div>
 </header>
 
-  <main>
+  <dialog id="menu" aria-label="Menu">
+  <div class="menu-panel">
+    <form action="/#filtros" role="search">
+      <input type="search" name="q" aria-label="Buscar por título ou autor" placeholder="Título ou autor" enterkeyhint="search">
+      <button class="icon-btn" aria-label="Buscar">→</button>
+      <button type="button" class="icon-btn" data-close aria-label="Fechar menu">✕</button>
+    </form>
+    <nav aria-label="Navegação principal">
+      
+
+
+
+
+  <a href="/#leituras">Leituras</a> <a href="/#caminhos">Caminhos</a> <a href="/um-poema-para-alguem/">Para alguém</a> <a href="/#manifesto">Manifesto</a>
+
+<a href="/games/">Jogos</a>
+
+    </nav>
+    <nav aria-label="Caminhos de leitura">
+      <strong>Caminhos de leitura</strong>
+      
+        
+        <a href="/?caminho=corpo#filtros">Corpo e tempo <b>33</b></a>
+      
+        
+        <a href="/?caminho=disciplina#filtros">Disciplina e perseverança <b>16</b></a>
+      
+        
+        <a href="/?caminho=derrota#filtros">Derrota e recomeço <b>24</b></a>
+      
+        
+        <a href="/?caminho=silencio#filtros">Silêncio e solidão <b>30</b></a>
+      
+        
+        <a href="/?caminho=fe#filtros">Fé e propósito <b>20</b></a>
+      
+    </nav>
+    <nav aria-label="Outros recursos">
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/poemas.md">Índice em Markdown</a>
+    </nav>
+  </div>
+</dialog>
+
+  <main id="conteudo" tabindex="-1">
     <section class="poem-section">
   <div class="wrap">
     <article class="reader poem-page wide"
@@ -106,6 +158,11 @@
       data-dialogo-title="Tabacaria"
       data-dialogo-author="Álvaro de Campos"
       data-md-url="/poemas/vida-es-sueno.md">
+      <div class="reader-tools"><div class="font-ctl" role="group" aria-label="Tamanho da letra do poema">
+  <button class="icon-btn" type="button" data-font-minus aria-label="Diminuir a letra">A−</button>
+  <button class="icon-btn" type="button" data-font-plus aria-label="Aumentar a letra">A+</button>
+</div>
+</div>
       <div class="reader-top">
         <span class="where">Leitura nº 47 · Original + tradução</span>
         <a class="icon-btn poem-back" href="/#leituras" aria-label="Voltar às leituras">✕</a>
@@ -154,9 +211,10 @@ y los sueños, sueños son.</div>
         <button class="btn rust" type="button" data-copy-poema>Copiar para enviar a um amigo</button>
         <a class="btn ghost" href="/poemas/vida-es-sueno.md">Markdown do poema</a>
         <div class="font-ctl" role="group" aria-label="Tamanho da letra do poema">
-          <button class="icon-btn" type="button" data-font-minus aria-label="Diminuir a letra">A−</button>
-          <button class="icon-btn" type="button" data-font-plus aria-label="Aumentar a letra">A+</button>
-        </div>
+  <button class="icon-btn" type="button" data-font-minus aria-label="Diminuir a letra">A−</button>
+  <button class="icon-btn" type="button" data-font-plus aria-label="Aumentar a letra">A+</button>
+</div>
+
       </div>
 
       <div class="share-box" data-box-amigo data-contexto="poema" data-prefixo="share">
@@ -221,12 +279,30 @@ y los sueños, sueños son.</div>
   </main>
   <footer>
   <div class="wrap foot">
+    <nav aria-label="Navegação do rodapé">
+      
+
+
+
+
+  <a href="/#manifesto">Manifesto</a> <a href="/#caminhos">Caminhos</a> <a href="/#leituras">Leituras</a> <a href="/um-poema-para-alguem/">Para alguém</a>
+
+<a href="/games/">Jogos</a>
+
+      <a href="/metodo/">Método</a>
+      <a href="/para-agentes/">Para agentes</a>
+    </nav>
     <div class="foot-brand">
       <svg class="foot-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#medalhao-simples"/></svg>
       <div>
         <p class="serif">atletas.org — poesia e reflexão</p>
         <p style="margin-top:6px;">Textos em domínio público, com fonte indicada em cada leitura; trechos assinalados como trecho. Um projeto de Gilmar Pupo, que também escreve em <a href="https://www.gpupo.com/">gpupo.com</a>.</p>
-        <p style="margin-top:6px;"><a href="/poemas-proprios/">Poemas próprios</a> · <a href="/llms.txt">llms.txt</a> · <a href="/poemas.md">Índice em Markdown</a></p>
+        <p style="margin-top:6px;">
+          <a href="/imagens/">MOC de imagens</a> ·
+          <a href="/llms.txt">llms.txt</a> ·
+          <a href="/poemas.md">Índice em Markdown</a>
+          
+        </p>
       </div>
     </div>
     <p class="serif">“Tudo vale a pena<br>se a alma não é pequena.”</p>

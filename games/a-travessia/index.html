@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="A Travessia — sete etapas de uma vida, três versos em cada uma. Escolha o que você levaria consigo." />
+<link rel="icon" href="../../assets/favicon.svg" />
+<title>A Travessia — jogo do atletas.org</title>
+<link rel="stylesheet" href="/games/assets/fonts/fonts.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  :root{
+    --paper:#f4ecd7; --paper-2:#efe3c6; --ink:#2c2a1e; --green:#1f3d2e;
+    --gold:#9a7a2e; --muted:#776e57;
+  }
+  body{
+    font-family:"EB Garamond", Georgia, "Times New Roman", serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 15% -10%, rgba(184,155,87,.20), transparent 60%),
+      radial-gradient(900px 650px at 105% 110%, rgba(46,90,68,.16), transparent 60%),
+      linear-gradient(160deg, #f7f0dc 0%, var(--paper) 45%, var(--paper-2) 100%);
+    min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.06'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #game{
+    position:relative; z-index:1; width:100%;
+    height:calc(100dvh - 58px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #game canvas{ display:block; margin:0 auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  #game canvas:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  footer{
+    position:relative; z-index:1; text-align:center;
+    padding:2px 0 calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    font-size:.85rem; letter-spacing:.14em;
+  }
+  footer a{ color:var(--muted); text-decoration:none; padding:10px 14px; display:inline-block; }
+  footer a:hover{ color:var(--green); }
+  footer a:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  #fallback{
+    display:none; position:relative; z-index:1; max-width:34rem; margin:auto; padding:2rem 1.5rem;
+    text-align:center; font-size:1.2rem; line-height:1.6;
+  }
+  #fallback h1{ font-family:"Cormorant Garamond", Georgia, serif; color:var(--green); letter-spacing:.06em; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+<script>
+window.__travessiaFonts = (function(){
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  var specs = [
+    '600 60px "Cormorant Garamond"',
+    'italic 600 40px "Cormorant Garamond"',
+    '500 34px "EB Garamond"',
+    'italic 500 34px "EB Garamond"',
+    '20px "Press Start 2P"'
+  ];
+  return Promise.all(specs.map(function(spec){ return document.fonts.load(spec); })).catch(function(){});
+})();
+</script>
+</head>
+<body>
+<div id="game" role="application" aria-label="A Travessia, jogo de versos do atletas.org. Sete etapas; em cada uma, escolha um de três versos tocando nele, ou com as teclas 1, 2 e 3. Som discreto ao coletar versos; tecla S liga e desliga."></div>
+<div id="fallback">
+  <h1>A Travessia</h1>
+  <p>Somos todos atletas de alguma coisa.</p>
+  <p>Não consegui carregar o jogo agora. Os poemas, inteiros, estão em
+     <a href="../../">atletas.org</a> — volte daqui a pouco para a travessia.</p>
+</div>
+<footer><a href="../../">atletas.org</a>·<a href="../">atletas.org/games</a></footer>
+<p class="sr-only" aria-live="polite" id="live"></p>
+
+<script>
+/* ================= the anthology: verses in the public domain =================
+   tr:true = translation made for atletas.org (original in the public domain). */
+var PATHS = {
+  corpo:      "Corpo e tempo",
+  disciplina: "Disciplina e perseverança",
+  derrota:    "Derrota e recomeço",
+  silencio:   "Silêncio e solidão",
+  fe:         "Fé e propósito"
+};
+var V = {
+  caminante:   { t:["Caminhante, não há caminho,","faz-se caminho ao andar."], a:"Antonio Machado", p:"Provérbios e cantares", path:"disciplina", tr:true },
+  infante:     { t:["Deus quer, o homem sonha,","a obra nasce."], a:"Fernando Pessoa", p:"Mensagem — «O Infante»", path:"fe" },
+  fama:        { t:["Ó glória de mandar! Ó vã cobiça","Desta vaidade, a quem chamamos Fama!"], a:"Luís de Camões", p:"Os Lusíadas, canto IV", path:"derrota" },
+  bojador:     { t:["Quem quer passar além do Bojador","tem que passar além da dor."], a:"Fernando Pessoa", p:"Mensagem — «Mar Português»", path:"disciplina" },
+  valeu:       { t:["Valeu a pena? Tudo vale a pena","se a alma não é pequena."], a:"Fernando Pessoa", p:"Mensagem — «Mar Português»", path:"disciplina" },
+  esperanca:   { t:["A esperança é a coisa com penas","que pousa na alma —"], a:"Emily Dickinson", p:"«Hope is the thing with feathers»", path:"fe", tr:true },
+  esperanca2:  { t:["e canta a melodia sem palavras —","e nunca, nunca para."], a:"Emily Dickinson", p:"«Hope is the thing with feathers»", path:"fe", tr:true },
+  bilac:       { t:["Longe do estéril turbilhão da rua,","Beneditino, escreve!"], a:"Olavo Bilac", p:"«A um poeta»", path:"disciplina" },
+  inteiro:     { t:["Para ser grande, sê inteiro: nada","Teu exagera ou exclui."], a:"Ricardo Reis", p:"Odes", path:"disciplina" },
+  rega:        { t:["Segue o teu destino,","Rega as tuas plantas,","Ama as tuas rosas."], a:"Ricardo Reis", p:"Odes", path:"silencio" },
+  salmo90:     { t:["Ensina-nos a contar os nossos dias,","de tal maneira que alcancemos","corações sábios."], a:"Livro dos Salmos", p:"Salmo 90", path:"corpo" },
+  eclesiastes: { t:["Tudo tem o seu tempo determinado,","e há tempo para todo o propósito","debaixo do céu."], a:"Livro de Eclesiastes", p:"Eclesiastes 3", path:"corpo" },
+  chorarRir:   { t:["tempo de chorar, e tempo de rir;","tempo de prantear, e tempo de dançar."], a:"Livro de Eclesiastes", p:"Eclesiastes 3", path:"corpo" },
+  kiplingHold: { t:["e assim aguentar quando já nada resta em ti","senão a Vontade que diz: «Aguenta»"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingWait: { t:["Se consegues esperar","sem te cansares da espera"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingTri:  { t:["Se consegues encontrar","o Triunfo e o Desastre","e tratar esses dois impostores","do mesmo modo"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"derrota", tr:true },
+  kiplingBroken:{ t:["ver as coisas a que deste a vida,","quebradas, e curvar-te","e reconstruí-las com ferramentas gastas"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  kiplingHate: { t:["ser odiado e não dar lugar ao ódio"], a:"Rudyard Kipling", p:"«Se…» (If—)", path:"disciplina", tr:true },
+  henleyHead:  { t:["Minha cabeça sangra,","mas não se curva."], a:"William Ernest Henley", p:"«Invictus»", path:"derrota", tr:true },
+  henleyCap:   { t:["Sou o senhor do meu destino,","sou o capitão da minha alma."], a:"William Ernest Henley", p:"«Invictus»", path:"derrota", tr:true },
+  quimera:     { t:["Vês! Ninguém assistiu ao formidável","Enterro de tua última quimera."], a:"Augusto dos Anjos", p:"«Versos íntimos»", path:"derrota" },
+  tabNada:     { t:["Não sou nada.","Nunca serei nada.","Não posso querer ser nada."], a:"Álvaro de Campos", p:"«Tabacaria»", path:"derrota" },
+  tabSonhos:   { t:["À parte isso, tenho em mim","todos os sonhos do mundo."], a:"Álvaro de Campos", p:"«Tabacaria»", path:"silencio" },
+  quevedo:     { t:["Olhei os muros da minha pátria,","outrora fortes, hoje desmoronados"], a:"Francisco de Quevedo", p:"Soneto «Miré los muros de la patria mía»", path:"derrota", tr:true },
+  padrao:      { t:["O esforço é grande","e o homem é pequeno."], a:"Fernando Pessoa", p:"Mensagem — «Padrão»", path:"corpo" },
+  coracao:     { t:["Se eu puder impedir","que um coração se parta,","não terei vivido em vão"], a:"Emily Dickinson", p:"«If I can stop one heart from breaking»", path:"fe", tr:true },
+  salmo23:     { t:["Ainda que eu ande","pelo vale da sombra da morte,","não temerei mal algum,","porque tu estás comigo"], a:"Livro dos Salmos", p:"Salmo 23", path:"fe" },
+  salmo42:     { t:["Por que estás abatida, ó minha alma?","E por que te perturbas dentro de mim?"], a:"Livro dos Salmos", p:"Salmo 42", path:"fe" },
+  salmo121:    { t:["Elevo os olhos para os montes;","de onde me virá o socorro?"], a:"Livro dos Salmos", p:"Salmo 121", path:"fe" },
+  isaias:      { t:["os que esperam no Senhor","renovarão as suas forças;","subirão com asas como águias"], a:"Livro de Isaías", p:"Isaías 40", path:"fe" },
+  lamentacoes: { t:["As misericórdias do Senhor","são a causa de não sermos consumidos."], a:"Livro de Lamentações", p:"Lamentações 3", path:"fe" },
+  teresa:      { t:["Nada te perturbe, nada te espante;","tudo passa, Deus não muda."], a:"Santa Teresa de Ávila", p:"«Nada te turbe»", path:"fe", tr:true },
+  noiteEscura: { t:["Numa noite escura,","com ânsias, em amores inflamada"], a:"São João da Cruz", p:"«Noite escura da alma»", path:"fe", tr:true },
+  dante:       { t:["No meio do caminho de nossa vida","me encontrei numa selva escura"], a:"Dante Alighieri", p:"A Divina Comédia — Inferno, canto I", path:"corpo", tr:true },
+  caeiroVer:   { t:["O essencial é saber ver,","Saber ver sem estar a pensar"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos", path:"silencio" },
+  caeiroReb:   { t:["Sou um guardador de rebanhos.","O rebanho é os meus pensamentos"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos — IX", path:"silencio" },
+  caeiroMaos:  { t:["Penso com os olhos e com os ouvidos","E com as mãos e os pés"], a:"Alberto Caeiro", p:"O Guardador de Rebanhos — IX", path:"corpo" },
+  fingidor:    { t:["O poeta é um fingidor.","Finge tão completamente"], a:"Fernando Pessoa", p:"«Autopsicografia»", path:"silencio" },
+  estrelas:    { t:["Ora (direis) ouvir estrelas! Certo","Perdeste o senso!"], a:"Olavo Bilac", p:"Via Láctea", path:"silencio" },
+  carolina:    { t:["Querida, ao pé do leito derradeiro","Em que descansas dessa longa vida"], a:"Machado de Assis", p:"Soneto «A Carolina»", path:"corpo" },
+  donne:       { t:["Nenhum homem é uma ilha,","inteiro em si mesmo"], a:"John Donne", p:"Meditações — XVII", path:"silencio", tr:true },
+  labirinto:   { t:["Perdi-me dentro de mim","Porque eu era labirinto"], a:"Mário de Sá-Carneiro", p:"«Dispersão»", path:"silencio" },
+  vozes:       { t:["Vozes veladas, veludosas vozes,","volúpias dos violões, vozes veladas"], a:"Cruz e Sousa", p:"«Antífona»", path:"silencio" },
+  palmeiras:   { t:["Minha terra tem palmeiras,","onde canta o Sabiá;"], a:"Gonçalves Dias", p:"«Canção do exílio»", path:"silencio" },
+  saudades:    { t:["Oh! que saudades que tenho","Da aurora da minha vida"], a:"Casimiro de Abreu", p:"«Meus oito anos»", path:"corpo" },
+  innisfree:   { t:["Levantar-me-ei e partirei agora,","e irei para Innisfree"], a:"W. B. Yeats", p:"«A ilha do lago de Innisfree»", path:"silencio", tr:true },
+  rilke:       { t:["Senhor: é tempo.","O verão foi muito grande."], a:"Rainer Maria Rilke", p:"«Dia de outono»", path:"corpo", tr:true },
+  basho:       { t:["velho tanque —","uma rã salta,","som da água"], a:"Matsuo Bashô", p:"Haiku", path:"silencio", tr:true },
+  whitman:     { t:["Ó Capitão! meu Capitão!","nossa viagem temível terminou"], a:"Walt Whitman", p:"«Ó Capitão! meu Capitão!»", path:"derrota", tr:true },
+  todoPassa:   { t:["Tudo passa e tudo fica,","mas o nosso é passar"], a:"Antonio Machado", p:"Provérbios e cantares", path:"corpo", tr:true },
+  manrique:    { t:["Nossas vidas são os rios","que vão dar no mar,","que é o morrer;"], a:"Jorge Manrique", p:"Coplas pela morte de seu pai", path:"corpo", tr:true },
+  longfellow:  { t:["A vida é real! A vida é séria!","E a sepultura não é o seu fim;"], a:"Henry Wadsworth Longfellow", p:"«Um salmo da vida»", path:"fe", tr:true },
+  tennyson:    { t:["lutar, buscar, encontrar","e não ceder."], a:"Alfred Tennyson", p:"«Ulisses»", path:"disciplina", tr:true }
+};
+
+/* ================= stages: situations & the three verses offered ================= */
+var STAGES = [
+  { name:"A partida", situations:[
+    { s:"A mala está pronta há três dias. Hoje, finalmente, a porta. Do outro lado, ninguém garante nada. Nem o guarda-chuva, que ficou para trás.",
+      o:[["caminante","Não há estrada esperando por você: ela nasce debaixo dos seus pés, a cada passo."],
+         ["infante","Antes da obra, o sonho; antes do sonho, uma vontade maior que a nossa. Partir é consentir."],
+         ["fama","O velho do Restelo viu a frota partir e perguntou pela glória. Levar a pergunta é partir de olhos abertos."]] },
+    { s:"Você disse sim a um trabalho que ainda não sabe fazer. Na segunda-feira começa, e o medo chegou antes de você. Pontual, como sempre.",
+      o:[["bojador","Todo Bojador tem um preço, e ele se paga em dor antes de se pagar em mar aberto. O Bojador, hoje, costuma ser uma segunda-feira."],
+         ["esperanca","Ela pousa leve e não pede nada em troca. Para a primeira semana, basta que continue pousada."],
+         ["caeiroVer","Antes de fazer, ver. Quem olha o caminho sem pressa de julgá-lo já começou a percorrê-lo."]] },
+    { s:"Depois de anos adiando, você se matriculou. Na primeira aula, todos parecem saber mais do que você.",
+      o:[["bilac","O gesto que parece fácil nasceu de um treino invisível. O seu começa agora, longe do turbilhão."],
+         ["salmo121","Começar tarde também é começar olhando para cima, à procura de onde virá o socorro."],
+         ["todoPassa","Tudo passa — inclusive a vergonha de ser o mais velho da sala. O nosso é passar, aprendendo."]] }
+  ]},
+  { name:"O cansaço", situations:[
+    { s:"O corpo pede o que a agenda não permite. Você dorme e acorda cansado, há meses. O café já apresentou a demissão duas vezes.",
+      o:[["salmo90","Contar os dias não é ter medo deles: é aprender, enfim, quais merecem o nosso vigor."],
+         ["rilke","Há estações que terminam dentro da gente. Reconhecer o outono também é uma forma de descanso."],
+         ["kiplingHold","Quando o corpo já deu tudo, resta uma voz pequena e teimosa. Às vezes, ela basta."]] },
+    { s:"É o décimo ano do mesmo esforço invisível. Ninguém aplaude a repetição; ela, no entanto, é tudo.",
+      o:[["padrao","O esforço é grande, o homem é pequeno — e é exatamente aí que a obra se faz."],
+         ["rega","Regar as próprias plantas, amar as próprias rosas: a disciplina também pode ser um jardim."],
+         ["isaias","Esperar, aqui, não é cruzar os braços: é trocar de forças enquanto se continua."]] },
+    { s:"Você cuidou de todos. No fim do dia, não sobrou ninguém para cuidar de você — nem você.",
+      o:[["coracao","Quem passou o dia impedindo corações de se partir não viveu em vão, ainda que ninguém tenha visto."],
+         ["caeiroMaos","Pensar também com as mãos e com os pés: o corpo cansado sabe coisas que a cabeça esqueceu."],
+         ["salmo23","Atravessar o vale acompanhado muda o vale. Mesmo quando a companhia não se vê."]] }
+  ]},
+  { name:"A derrota", situations:[
+    { s:"Você treinou por anos e perdeu no último metro. Amanhã é segunda-feira.",
+      o:[["henleyHead","Perder de cabeça erguida não apaga a derrota — mas decide quem você será na segunda-feira."],
+         ["kiplingTri","Triunfo e Desastre são dois impostores. Quem os trata do mesmo modo continua livre dos dois."],
+         ["esperanca2","A melodia sem palavras não para porque o placar parou. Ela canta sobretudo depois."]] },
+    { s:"O projeto ao qual você deu cinco anos foi encerrado numa reunião de vinte minutos. A ata registrou apenas: «encerramento».",
+      o:[["kiplingBroken","Curvar-se sobre os escombros com ferramentas gastas: é assim que quase tudo que dura recomeça."],
+         ["tabNada","Há noites em que não ser nada é a única frase honesta. Dizê-la inteira já é um começo."],
+         ["quevedo","Ver os muros desmoronados e continuar olhando: a derrota também pede testemunha."]] },
+    { s:"Alguém em quem você confiava contou o que não devia. A traição tem um gosto que não sai da boca.",
+      o:[["quimera","Ninguém assistiu ao enterro da sua última quimera. Mas você estava lá — e isso conta."],
+         ["kiplingHate","Ser odiado sem dar lugar ao ódio: a resposta mais difícil, e a única que não entrega a alma."],
+         ["salmo42","Perguntar à própria alma por que ela se abateu já é uma forma de não se abandonar."]] }
+  ]},
+  { name:"A espera", situations:[
+    { s:"O exame foi feito. O resultado sai em dez dias. O relógio, por solidariedade, anda mais devagar.",
+      o:[["kiplingWait","Esperar sem se cansar da espera: talvez seja esse o exercício mais atlético de todos."],
+         ["esperanca","Ela canta na alma sem pedir nada — nem mesmo que o resultado seja o que esperamos."],
+         ["chorarRir","Há tempo de chorar e tempo de rir. A espera é o tempo de não saber qual dos dois vem."]] },
+    { s:"Você plantou, regou, esperou a estação. A terra, por enquanto, não respondeu nada — mas também não deixou no vácuo: está trabalhando.",
+      o:[["rega","O jardineiro não discute com a estação. Rega, ama as rosas, e segue o seu destino."],
+         ["basho","Um tanque velho, uma rã, o som da água. Quem espera aprendendo a escutar nunca espera em vão."],
+         ["eclesiastes","Tudo tem o seu tempo determinado — inclusive a semente que ainda não rompeu a terra."]] },
+    { s:"A mensagem não vem. Você relê a última conversa procurando o que fez de errado. O celular é consultado a cada quatro minutos.",
+      o:[["fingidor","O silêncio do outro também é um texto que fingimos saber ler. Nem toda ausência é uma sentença."],
+         ["estrelas","Ouvir estrelas é perder o senso para o mundo — e ganhá-lo para a noite."],
+         ["teresa","Tudo passa: a ansiedade da espera também. O que não muda é o que nos sustenta nela."]] }
+  ]},
+  { name:"A solidão", situations:[
+    { s:"A casa ficou grande demais. À noite, o silêncio tem o tamanho de quem falta.",
+      o:[["carolina","Voltar ao pé do leito de quem partiu, trazendo o coração: o amor também é uma visita que se repete."],
+         ["donne","Nenhum homem é uma ilha. Sentir a falta é a prova de que o continente continua ligado."],
+         ["caeiroReb","Os pensamentos são o rebanho; guardá-los um a um, sem pressa, é uma companhia possível."]] },
+    { s:"Todos parecem ter um lugar. Você, na festa, segura o copo e procura a porta com os olhos. A planta do canto parece a melhor companhia da festa.",
+      o:[["labirinto","Perder-se dentro de si porque se é labirinto: há solidões que são arquitetura, não defeito."],
+         ["tabSonhos","Não ser nada, à parte isso, ter em si todos os sonhos do mundo. A festa não sabe disso."],
+         ["vozes","Vozes veladas, veludosas vozes: há uma música que só se ouve quando a sala fica longe."]] },
+    { s:"Longe de casa há anos, você ouve uma música e, de repente, a saudade senta ao seu lado.",
+      o:[["palmeiras","A terra tem palmeiras onde canta o sabiá — e a saudade é o canto que atravessa o oceano."],
+         ["saudades","A aurora da vida não volta, mas a saudade dela é uma forma de continuar morando lá."],
+         ["innisfree","Levantar-se e partir para a ilha interior: todo exilado guarda um Innisfree esperando."]] }
+  ]},
+  { name:"A fé", situations:[
+    { s:"Você orou e o céu não respondeu. O céu, discreto, não emitiu nota oficial. Mesmo assim, amanhã, talvez ore outra vez.",
+      o:[["salmo42","A pergunta feita à própria alma já é oração. Quem pergunta ainda não desistiu de ouvir."],
+         ["noiteEscura","A noite escura também é caminho: São João da Cruz atravessou a dele cantando."],
+         ["infante","Deus quer, o homem sonha, a obra nasce — às vezes, nessa ordem e sem pressa nenhuma."]] },
+    { s:"No meio do caminho, a estrada some. Não é o fim; é só que daqui não se vê o resto.",
+      o:[["dante","No meio do caminho, a selva escura. Dante também não via a saída — e escreveu o poema inteiro."],
+         ["salmo121","Elevar os olhos para os montes é o gesto de quem procura socorro sem saber ainda de onde."],
+         ["caminante","Se não há caminho, ele se faz ao andar. A fé, aqui, tem sola de sapato."]] },
+    { s:"Alguém que você ama está sofrendo e você não pode fazer nada — a não ser ficar.",
+      o:[["salmo23","Estar junto no vale não encurta o vale. Mas muda tudo para quem o atravessa."],
+         ["lamentacoes","Não sermos consumidos: às vezes, a misericórdia é só isso — e é tudo."],
+         ["coracao","Impedir um coração de se partir pode ser apenas ficar ao lado dele, sem dizer nada."]] }
+  ]},
+  { name:"A chegada", situations:[
+    { s:"Você chegou. Não era bem como imaginava — é menor, é mais quieto, e é seu. Não há faixa nem confete. Há uma cadeira, e ela é sua.",
+      o:[["valeu","Valeu a pena? Tudo vale a pena se a alma não é pequena. A chegada quieta confirma."],
+         ["whitman","A viagem terminou e o porto foi alcançado — mas nem toda chegada é festa: às vezes, chega-se trazendo o que se perdeu."],
+         ["todoPassa","Tudo passa e tudo fica. O que fica, no fim, é o caminho que os pés fizeram."]] },
+    { s:"Olhando para trás, o caminho inteiro cabe numa frase. Qual você guardaria para contar a quem vem depois?",
+      o:[["henleyCap","Senhor do destino, capitão da alma: a frase de quem atravessou sem se curvar."],
+         ["manrique","Nossas vidas são os rios que vão dar no mar. Dizer isso a quem vem depois é entregar-lhe o mapa."],
+         ["inteiro","Ser inteiro, sem exagerar nem excluir nada de si: talvez seja essa a medalha verdadeira."]] },
+    { s:"A linha de chegada era também uma linha de partida. Amanhã, outra travessia — mas hoje, descanse.",
+      o:[["eclesiastes","Há tempo para todo propósito: tempo de atravessar, e tempo de sentar-se à sombra."],
+         ["longfellow","A vida é real, a vida é séria — e continua depois de cada chegada, pedindo a próxima."],
+         ["tennyson","Lutar, buscar, encontrar e não ceder. Amanhã. Hoje, o descanso também é parte do verso."]] }
+  ]}
+];
+
+var ROMAN = ["I","II","III","IV","V","VI","VII"];
+/* dry aside shown when a verse joins the mochila — the joke is never on the poem */
+var PICKUP = [
+  "+1 verso. A mochila agradece.",
+  "+1 verso. O cansaço não votou.",
+  "+1 verso. A derrota sem troféu.",
+  "+1 verso. A espera, acompanhada.",
+  "+1 verso. Solidão com legenda.",
+  "+1 verso. O céu, discreto.",
+  "+1 verso. Mochila completa."
+];
+/* one brief word of celebration per etapa — every choice is the right one */
+var CELEBRATIONS = [
+  "ISSO.", "BOA ESCOLHA.", "ESSE VERSO FICA.", "ACERTOU O BOLSO DA MOCHILA.",
+  "NA MOCHILA.", "GUARDADO.", "ESSE VAI JUNTO."
+];
+function announce(text){ document.getElementById("live").textContent = text; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ================= sound: WebAudio, no files, never in a loop =================
+   Created/resumed only inside a user gesture (autoplay policy, iOS). Low
+   volume, short sounds: a soft click, a chime that climbs one note per
+   etapa when a verse is collected, a brief dignified fanfare on arrival. */
+var Snd = {
+  enabled: true, ctx: null, master: null,
+  unlock: function(){
+    try {
+      if (!this.ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.enabled ? 0.9 : 0;
+        var comp = this.ctx.createDynamicsCompressor();
+        this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) { /* silent switch or no audio: the game goes on quietly */ }
+  },
+  setEnabled: function(v){
+    this.enabled = v;
+    if (this.ctx && this.master){
+      try {
+        var t = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(t);
+        this.master.gain.setTargetAtTime(v ? 0.9 : 0, t, 0.03);
+      } catch (e) {}
+    }
+  },
+  tone: function(freq, delay, dur, type, vol, glideTo){
+    if (!this.enabled || !this.ctx) return;
+    try {
+      var t = this.ctx.currentTime + delay;
+      var osc = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    } catch (e) {}
+  },
+  click: function(){
+    this.tone(540, 0, 0.09, "sine", 0.032, 430);
+    this.tone(1080, 0, 0.05, "triangle", 0.010);
+  },
+  collect: function(idx){ /* the acerto: a chime one note higher each etapa */
+    var scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+    var base = scale[Math.min(idx, 6)];
+    this.tone(base, 0, 0.55, "sine", 0.065);
+    this.tone(base * 1.5, 0.07, 0.50, "sine", 0.042);
+    this.tone(base * 2, 0.14, 0.45, "triangle", 0.026);
+  },
+  fanfare: function(){ /* arrival: four rising notes and a held chord, no arcade */
+    var notes = [392.00, 523.25, 659.25, 783.99];
+    var self = this;
+    notes.forEach(function(f, i){
+      self.tone(f, i * 0.16, 0.85, "sine", 0.055);
+      self.tone(f * 2, i * 0.16, 0.50, "triangle", 0.016);
+    });
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(f){
+      self.tone(f, 0.68, 1.35, "sine", 0.036);
+    });
+  }
+};
+</script>
+<script>
+/* ================= A Travessia on Phaser 3 =================
+   One scene, drawn like a page of an old anthology: aged paper, dark green,
+   gold, a little athlete-traveler, a trail of seven laurels down the left margin.
+   Design size 780x1400; the Scale Manager FITs it to phone, iPad, desktop. */
+var W = 780, H = 1400, CX = 408;
+var COL = {
+  paper:0xf4ecd7, paper2:0xefe3c6, cream:0xfffcf0, ink:0x2c2a1e, inkSoft:0x4a4636,
+  muted:0x776e57, green:0x1f3d2e, green2:0x2e5a44, pale:0x8aa695,
+  gold:0x9a7a2e, goldSoft:0xb89b57
+};
+var CSS = { ink:"#2c2a1e", inkSoft:"#4a4636", muted:"#776e57", green:"#1f3d2e", gold:"#9a7a2e", cream:"#f7f0dc" };
+var SERIF = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
+var BODY  = '"EB Garamond", Georgia, "Times New Roman", serif';
+var PIXEL = '"Press Start 2P", "Courier New", monospace';
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function leafPoints(x, y, len, wid, angleDeg){
+  var a = angleDeg * Math.PI / 180;
+  var tipX = x + Math.cos(a) * len, tipY = y + Math.sin(a) * len;
+  var mx = x + Math.cos(a) * len * 0.5, my = y + Math.sin(a) * len * 0.5;
+  var px = Math.cos(a + Math.PI/2) * wid, py = Math.sin(a + Math.PI/2) * wid;
+  var pts = [];
+  for (var i = 0; i <= 8; i++){ /* one curved side, then back along the other */
+    var t = i / 8, bulge = Math.sin(t * Math.PI);
+    pts.push({ x: x + (tipX-x)*t + px*bulge, y: y + (tipY-y)*t + py*bulge });
+  }
+  for (var j = 7; j >= 1; j--){
+    var t2 = j / 8, bulge2 = Math.sin(t2 * Math.PI);
+    pts.push({ x: x + (tipX-x)*t2 - px*bulge2, y: y + (tipY-y)*t2 - py*bulge2 });
+  }
+  return pts;
+}
+function drawLeaf(g, x, y, len, wid, angle, color, alpha){
+  g.fillStyle(color, alpha === undefined ? 1 : alpha);
+  g.fillPoints(leafPoints(x, y, len, wid, angle), true);
+}
+
+/* ---------- the traveler: a small athlete-wanderer, drawn frame by frame ----------
+   Old-paper figure with backpack, scarf and laurel crown, in the site's dark
+   green and gold. Frames are generated in code (no external file) and looped
+   like a short GIF: idle breathing/blinking, walking, celebrating. */
+var TRAVELER_POSES = {
+  idle: [
+    { bob:0,  scarf:0 },
+    { bob:-3, scarf:1, handL:[-74,-88], handR:[74,-88] },
+    { bob:-5, scarf:2, blink:true, handL:[-76,-92], handR:[76,-92] },
+    { bob:-2, scarf:1, handL:[-72,-86], handR:[72,-86] }
+  ],
+  walk: [
+    { bob:-2, lean:2, scarf:1, handL:[-64,-78], elbowL:[-60,-112], handR:[68,-94], elbowR:[62,-122],
+      footL:[-36,0], kneeL:[-30,-40], footR:[38,-16], kneeR:[28,-46] },
+    { bob:-6, lean:2, scarf:2, handL:[-70,-86], handR:[70,-86],
+      footL:[-14,-8], kneeL:[-18,-42], footR:[16,0], kneeR:[18,-38] },
+    { bob:-2, lean:2, scarf:1, handL:[-68,-94], elbowL:[-62,-122], handR:[64,-78], elbowR:[60,-112],
+      footL:[-38,-16], kneeL:[-28,-46], footR:[36,0], kneeR:[30,-40] },
+    { bob:-6, lean:2, scarf:0, handL:[-70,-86], handR:[70,-86],
+      footL:[-16,0], kneeL:[-18,-38], footR:[14,-8], kneeR:[18,-42] }
+  ],
+  cheer: [
+    { bob:6, mouth:1, scarf:0, handL:[-82,-70], elbowL:[-68,-104], handR:[82,-70], elbowR:[68,-104],
+      footL:[-36,0], kneeL:[-30,-32], footR:[36,0], kneeR:[30,-32] },
+    { bob:-12, mouth:1, scarf:1, handL:[-86,-186], elbowL:[-68,-146], handR:[86,-186], elbowR:[68,-146],
+      footL:[-28,-8], kneeL:[-32,-40], footR:[28,-8], kneeR:[32,-40] },
+    { bob:-24, mouth:1, blink:true, scarf:2, handL:[-78,-248], elbowL:[-60,-198], handR:[78,-248], elbowR:[60,-198],
+      footL:[-26,-22], kneeL:[-34,-52], footR:[26,-22], kneeR:[34,-52] },
+    { bob:-10, mouth:1, scarf:1, handL:[-84,-210], elbowL:[-66,-164], handR:[84,-210], elbowR:[66,-164],
+      footL:[-30,-6], kneeL:[-32,-38], footR:[30,-6], kneeR:[32,-38] }
+  ]
+};
+function roundedRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function canvasLeaf(ctx, x, y, len, wid, angle, color){
+  var pts = leafPoints(x, y, len, wid, angle);
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function drawTravelerFrame(ctx, pose){
+  var p = {
+    bob:0, lean:0, blink:false, mouth:0, scarf:0,
+    handL:[-70,-84], elbowL:[-64,-116], handR:[70,-84], elbowR:[64,-116],
+    footL:[-24,0], kneeL:[-22,-38], footR:[24,0], kneeR:[22,-38]
+  };
+  Object.keys(pose).forEach(function(k){ p[k] = pose[k]; });
+  var INK = "#24382c", GREEN = "#1f3d2e", GREEN2 = "#2e5a44", GOLD = "#9a7a2e",
+      GOLDS = "#b89b57", CREAM = "#fffcf0", SKIN = "#eec9a3", HAIR = "#3a3226",
+      PACK = "#8a6d35", PACKD = "#6d5527", SHOE = "#7a4f24";
+  ctx.clearRect(0, 0, 260, 330);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.save();
+  ctx.translate(130, 314);
+  ctx.rotate(p.lean * Math.PI / 180);
+
+  /* backpack and bedroll, behind everything */
+  ctx.save();
+  ctx.translate(0, p.bob * 0.55);
+  ctx.fillStyle = PACK; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  roundedRectPath(ctx, -74, -176, 148, 118, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PACKD;
+  roundedRectPath(ctx, -74, -176, 148, 40, 30); ctx.fill();
+  ctx.strokeStyle = "rgba(36,56,44,0.55)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-74, -138); ctx.lineTo(74, -138); ctx.stroke();
+  ctx.fillStyle = GOLDS; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  roundedRectPath(ctx, -66, -196, 132, 30, 15); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 5;
+  [-38, 38].forEach(function(x){
+    ctx.beginPath(); ctx.moveTo(x, -196); ctx.lineTo(x, -166); ctx.stroke();
+  });
+  ctx.restore();
+
+  /* scarf tail flowing behind the shoulder */
+  var wave = p.scarf * 7;
+  ctx.beginPath();
+  ctx.moveTo(24, -164 + p.bob);
+  ctx.quadraticCurveTo(66, -158 + p.bob - wave, 92, -132 + p.bob - wave);
+  ctx.quadraticCurveTo(70, -122 + p.bob - wave * 0.4, 40, -128 + p.bob);
+  ctx.quadraticCurveTo(28, -142 + p.bob, 24, -164 + p.bob);
+  ctx.closePath();
+  ctx.fillStyle = GOLDS; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.stroke();
+
+  /* legs: pants, socks, shoes */
+  [[-18, p.kneeL, p.footL, -1], [18, p.kneeR, p.footR, 1]].forEach(function(leg){
+    ctx.strokeStyle = GREEN2; ctx.lineWidth = 20;
+    ctx.beginPath();
+    ctx.moveTo(leg[0], -78);
+    ctx.quadraticCurveTo(leg[1][0], leg[1][1], leg[2][0], leg[2][1] - 12);
+    ctx.stroke();
+    ctx.strokeStyle = CREAM; ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(leg[2][0], leg[2][1] - 16);
+    ctx.lineTo(leg[2][0], leg[2][1] - 7);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(leg[2][0] + leg[3] * 7, leg[2][1] - 6);
+    ctx.rotate(leg[3] * (leg[2][1] < -4 ? -0.35 : 0.04));
+    ctx.fillStyle = SHOE; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 21, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-16, 5); ctx.lineTo(17, 5); ctx.stroke();
+    ctx.restore();
+  });
+
+  /* upper body rides the bob; feet stay planted */
+  ctx.save();
+  ctx.translate(0, p.bob);
+
+  /* tunic */
+  ctx.beginPath();
+  ctx.moveTo(-48, -158);
+  ctx.quadraticCurveTo(0, -170, 48, -158);
+  ctx.quadraticCurveTo(58, -112, 56, -74);
+  ctx.quadraticCurveTo(0, -62, -56, -74);
+  ctx.quadraticCurveTo(-58, -112, -48, -158);
+  ctx.closePath();
+  ctx.fillStyle = GREEN; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); /* cream shirt in the V */
+  ctx.moveTo(-23, -160); ctx.lineTo(23, -160); ctx.lineTo(0, -116); ctx.closePath();
+  ctx.fillStyle = CREAM; ctx.fill();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-23, -160); ctx.lineTo(0, -116); ctx.lineTo(23, -160); ctx.stroke();
+  /* satchel strap and pouch */
+  ctx.strokeStyle = PACKD; ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(-38, -152); ctx.lineTo(40, -94); ctx.stroke();
+  ctx.fillStyle = PACK; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  roundedRectPath(ctx, 30, -98, 40, 36, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.arc(50, -86, 5, 0, Math.PI * 2); ctx.fill();
+  /* belt */
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(-55, -84, 110, 13);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(-55, -84, 110, 13);
+  ctx.fillStyle = CREAM;
+  roundedRectPath(ctx, -11, -86, 22, 17, 4); ctx.fill(); ctx.stroke();
+
+  /* arms: green sleeve, skin forearm, round hand */
+  [[-46, p.elbowL, p.handL], [46, p.elbowR, p.handR]].forEach(function(arm){
+    ctx.strokeStyle = GREEN; ctx.lineWidth = 21;
+    ctx.beginPath(); ctx.moveTo(arm[0], -148); ctx.lineTo(arm[1][0], arm[1][1]); ctx.stroke();
+    ctx.strokeStyle = GOLDS; ctx.lineWidth = 21;
+    ctx.beginPath();
+    ctx.moveTo(arm[1][0] * 0.92 + arm[0] * 0.08, arm[1][1] * 0.92 - 148 * 0.08);
+    ctx.lineTo(arm[1][0], arm[1][1]); ctx.stroke();
+    ctx.strokeStyle = SKIN; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(arm[1][0], arm[1][1]); ctx.lineTo(arm[2][0], arm[2][1]); ctx.stroke();
+    ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(arm[2][0], arm[2][1], 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  /* head */
+  ctx.fillStyle = SKIN; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  [-48, 48].forEach(function(x){
+    ctx.beginPath(); ctx.arc(x, -212, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.arc(0, -216, 49, 0, Math.PI * 2);
+  ctx.fillStyle = SKIN; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
+  /* hair under the crown */
+  ctx.beginPath();
+  ctx.ellipse(0, -228, 50, 42, 0, Math.PI, Math.PI * 2);
+  ctx.quadraticCurveTo(34, -238, 18, -232);
+  ctx.quadraticCurveTo(4, -242, -10, -233);
+  ctx.quadraticCurveTo(-26, -240, -38, -230);
+  ctx.quadraticCurveTo(-48, -224, -50, -228);
+  ctx.closePath();
+  ctx.fillStyle = HAIR; ctx.fill();
+  /* face */
+  ctx.fillStyle = "rgba(190,110,70,0.32)";
+  [-31, 31].forEach(function(x){
+    ctx.beginPath(); ctx.ellipse(x, -196, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  [-18, 18].forEach(function(x){ /* brows */
+    ctx.beginPath(); ctx.arc(x, -222, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  });
+  if (p.blink){
+    ctx.lineWidth = 4;
+    [-18, 18].forEach(function(x){
+      ctx.beginPath(); ctx.arc(x, -214, 8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+    });
+  } else {
+    [-18, 18].forEach(function(x){
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.ellipse(x, -212, 4.6, 6.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = CREAM;
+      ctx.beginPath(); ctx.arc(x + 1.6, -214.5, 1.7, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  ctx.strokeStyle = "rgba(36,56,44,0.7)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(2, -202, 5, Math.PI * 0.1, Math.PI * 0.75); ctx.stroke();
+  if (p.mouth){
+    ctx.fillStyle = "#6d3b2a"; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(0, -188, 10, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c47a5a";
+    ctx.beginPath(); ctx.ellipse(0, -182, 6.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -196, 13, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+  }
+  /* laurel crown */
+  var crown = [
+    [-46,-228,-158],[-44,-246,-128],[-32,-260,-104],[-14,-268,-84],
+    [14,-268,-96],[32,-260,-76],[44,-246,-52],[46,-228,-22]
+  ];
+  crown.forEach(function(leaf, i){
+    canvasLeaf(ctx, leaf[0], leaf[1], 34, 9, leaf[2], i % 2 ? GREEN2 : GREEN);
+  });
+  ctx.fillStyle = GOLD;
+  [-47, 47].forEach(function(x){
+    ctx.beginPath(); ctx.arc(x, -222, 5.5, 0, Math.PI * 2); ctx.fill();
+  });
+  /* scarf around the neck */
+  ctx.fillStyle = GOLDS; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  roundedRectPath(ctx, -35, -176, 70, 25, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-30, -164); ctx.lineTo(30, -164); ctx.stroke();
+  ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(25, -156, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.restore();
+  ctx.restore();
+}
+
+window.addEventListener("error", function(e){
+  announce("Erro no jogo: " + (e.message || "desconhecido"));
+});
+function boot(){
+var Travessia = new Phaser.Class({
+  Extends: Phaser.Scene,
+  initialize: function Travessia(){ Phaser.Scene.call(this, { key: "travessia" }); },
+
+  create: function(){
+    this.run = null; this.idx = 0; this.collected = []; this.runsCompleted = 0;
+    this.celebrations = shuffle(CELEBRATIONS);
+    this.lastCombo = ""; this.ui = []; this.overlay = null;
+    this.locked = false; this.screen = "start"; this.cardActions = [];
+    this.parallax = [];
+
+    this.makeTextures();
+    this.add.image(W/2, H/2, "paper").setDepth(0);
+    this.drawFrame();
+    this.trailG = this.add.graphics().setDepth(2);
+    this.nodeImgs = [];
+    for (var i = 0; i < 7; i++){
+      var n = this.nodePos(i);
+      var img = this.add.image(n.x, n.y, "sprig").setDepth(3).setScale(0.66);
+      this.nodeImgs.push(img);
+    }
+    if (!REDUCED) this.makeDust();
+    /* GIF-style loops for the traveler: few frames, continuous repeat */
+    var anims = this.anims;
+    [["idle", 4], ["walk", 9], ["cheer", 8]].forEach(function(spec){
+      if (anims.exists("traveler-" + spec[0])) return;
+      anims.create({
+        key: "traveler-" + spec[0],
+        frames: [0, 1, 2, 3].map(function(i){ return { key: "traveler-" + spec[0] + "-" + i }; }),
+        frameRate: spec[1], repeat: -1
+      });
+    });
+    /* the little traveler himself, walking the trail between etapas */
+    this.travelerShadow = this.add.image(56, 260, "shadow")
+      .setDepth(5).setDisplaySize(78, 17).setVisible(false);
+    this.traveler = this.add.sprite(56, 256, "traveler-idle-0")
+      .setDepth(6).setOrigin(0.5, 0.952).setDisplaySize(76, 96).setVisible(false);
+    this.travelerNode = -1;
+    this.travelerFromStart = false;
+    this.makeMochilaButton();
+    this.makeSoundButton();
+    this.input.on("pointerdown", function(){ Snd.unlock(); });
+    this.input.keyboard.on("keydown", function(){ Snd.unlock(); });
+    this.hudLabel = this.add.text(66, 66, "VERSOS 0/7", {
+      fontFamily: PIXEL, fontSize: "19px", color: CSS.green
+    }).setOrigin(0, 0.5).setDepth(51).setAlpha(0.88);
+    this.drawTrail(false);
+
+    var self = this;
+    this.input.on("pointermove", function(p){
+      if (REDUCED) return;
+      var dx = (p.x / W - 0.5) * 10, dy = (p.y / H - 0.5) * 7;
+      self.parallax.forEach(function(o){ if (o.active) o.setPosition(o.getData("bx") + dx, o.getData("by") + dy); });
+    });
+    this.input.keyboard.on("keydown-ONE",   function(){ self.pickByKey(0); });
+    this.input.keyboard.on("keydown-TWO",   function(){ self.pickByKey(1); });
+    this.input.keyboard.on("keydown-THREE", function(){ self.pickByKey(2); });
+    this.input.keyboard.on("keydown-ENTER", function(){ self.advanceByKey(); });
+    this.input.keyboard.on("keydown-SPACE", function(){ self.advanceByKey(); });
+    this.input.keyboard.on("keydown-M",     function(){ if (!self.overlay && !self.locked) self.openMochila(); });
+    this.input.keyboard.on("keydown-C",     function(){ if (self.screen === "final" && !self.overlay) self.copyPoem(); });
+    this.input.keyboard.on("keydown-P",     function(){ if (self.screen === "final" && !self.overlay) self.openPrompt(); });
+    this.input.keyboard.on("keydown-S",     function(){ self.toggleSound(); });
+    this.input.keyboard.on("keydown-ESC",   function(){ if (self.overlay) self.closeMochila(); });
+
+    this.buildStart();
+  },
+
+  /* ---------- textures: paper, traveler frames, sprig, corner, dust ---------- */
+  makeTextures: function(){
+    var tex = this.textures.createCanvas("paper", W, H);
+    var ctx = tex.getContext();
+    var grad = ctx.createLinearGradient(0, 0, W*0.4, H);
+    grad.addColorStop(0, "#f7f0dc"); grad.addColorStop(0.45, "#f4ecd7"); grad.addColorStop(1, "#efe3c6");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W*0.15, -80, 60, W*0.15, -80, 760);
+    glow.addColorStop(0, "rgba(184,155,87,0.22)"); glow.addColorStop(1, "rgba(184,155,87,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    var glow2 = ctx.createRadialGradient(W*1.05, H*1.05, 60, W*1.05, H*1.05, 700);
+    glow2.addColorStop(0, "rgba(46,90,68,0.16)"); glow2.addColorStop(1, "rgba(46,90,68,0)");
+    ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+    for (var i = 0; i < 5200; i++){ /* aged-paper grain */
+      ctx.fillStyle = Math.random() < 0.5 ? "rgba(120,100,60,0.05)" : "rgba(255,252,240,0.06)";
+      ctx.fillRect(Math.random()*W, Math.random()*H, 1.6, 1.6);
+    }
+    for (var s = 0; s < 26; s++){ /* faint foxing spots */
+      ctx.fillStyle = "rgba(154,122,46,0.045)";
+      ctx.beginPath();
+      ctx.arc(Math.random()*W, Math.random()*H, 6 + Math.random()*22, 0, Math.PI*2);
+      ctx.fill();
+    }
+    tex.refresh();
+
+    /* the traveler, 260x330 per frame: idle, walk and cheer loops */
+    var self = this;
+    Object.keys(TRAVELER_POSES).forEach(function(state){
+      TRAVELER_POSES[state].forEach(function(pose, i){
+        var frame = self.textures.createCanvas("traveler-" + state + "-" + i, 260, 330);
+        drawTravelerFrame(frame.getContext(), pose);
+        frame.refresh();
+      });
+    });
+    /* soft ground shadow under his feet */
+    var shadow = this.textures.createCanvas("shadow", 200, 44);
+    var sctx = shadow.getContext();
+    sctx.save();
+    sctx.translate(100, 22); sctx.scale(1, 0.22);
+    var sgrad = sctx.createRadialGradient(0, 0, 8, 0, 0, 98);
+    sgrad.addColorStop(0, "rgba(44,42,30,0.34)");
+    sgrad.addColorStop(0.7, "rgba(44,42,30,0.16)");
+    sgrad.addColorStop(1, "rgba(44,42,30,0)");
+    sctx.fillStyle = sgrad;
+    sctx.beginPath(); sctx.arc(0, 0, 98, 0, Math.PI * 2); sctx.fill();
+    sctx.restore();
+    shadow.refresh();
+
+    var g = this.make.graphics({ add: false });
+    /* single sprig, 52x84 */
+    g.clear();
+    g.lineStyle(3.4, COL.green, 1);
+    g.beginPath(); g.moveTo(26, 80); g.lineTo(23, 46); g.lineTo(28, 8); g.strokePath();
+    for (var k = 0; k < 5; k++){
+      var yy = 68 - k * 14, xx = 24.5 + k * 0.9, ll = 23 - k * 2.4;
+      drawLeaf(g, xx, yy, ll, 6.4, -52, COL.green, 1);
+      drawLeaf(g, xx, yy - 4, ll * 0.9, 6, -128, COL.green2, 0.8);
+    }
+    g.generateTexture("sprig", 52, 84);
+
+    /* corner ornament, 72x72 */
+    g.clear();
+    g.lineStyle(2.6, COL.green, 0.9);
+    g.beginPath(); g.moveTo(6, 66); g.lineTo(6, 22); g.lineTo(22, 6); g.lineTo(66, 6); g.strokePath();
+    drawLeaf(g, 10, 52, 30, 8, -58, COL.green, 0.9);
+    drawLeaf(g, 10, 30, 26, 7, -40, COL.green2, 0.65);
+    g.fillStyle(COL.gold, 1); g.fillCircle(18, 18, 4.4);
+    g.generateTexture("corner", 72, 72);
+
+    /* dust mote */
+    g.clear();
+    g.fillStyle(0xffffff, 1); g.fillCircle(4, 4, 4);
+    g.generateTexture("mote", 8, 8);
+    g.destroy();
+  },
+
+  drawFrame: function(){
+    var g = this.add.graphics().setDepth(1);
+    g.lineStyle(3, COL.green, 0.55); g.strokeRect(20, 20, W - 40, H - 40);
+    g.lineStyle(1.6, COL.green, 0.28); g.strokeRect(30, 30, W - 60, H - 60);
+    var pos = [[54,54,0],[W-54,54,90],[W-54,H-54,180],[54,H-54,270]];
+    var self = this;
+    pos.forEach(function(p){
+      self.add.image(p[0], p[1], "corner").setDepth(1).setAngle(p[2]).setAlpha(0.9).setScale(0.82);
+    });
+  },
+
+  makeDust: function(){
+    this.add.particles(0, 0, "mote", {
+      x: { min: 40, max: W - 40 }, y: { min: 40, max: H - 40 },
+      lifespan: { min: 9000, max: 16000 },
+      speedX: { min: -7, max: 7 }, speedY: { min: -11, max: -4 },
+      scale: { start: 0.55, end: 0.15 },
+      alpha: { start: 0, end: 0.34, ease: "Sine.easeInOut" },
+      tint: [0xb89b57, 0x8aa695, 0xfffcf0],
+      frequency: 420, quantity: 1, blendMode: "NORMAL"
+    }).setDepth(4);
+  },
+
+  /* ---------- the trail of seven laurels ---------- */
+  nodePos: function(i){
+    return { x: 54 + (i % 2 ? 11 : -5), y: 216 + i * 166 };
+  },
+  drawTrail: function(popLast){
+    var g = this.trailG;
+    g.clear();
+    var pts = [];
+    for (var i = 0; i < 7; i++) pts.push(this.nodePos(i));
+    var curve = new Phaser.Curves.Spline(pts);
+    var samples = curve.getPoints(150);
+    var litUntil = this.collected.length; /* nodes 0..litUntil-1 are lit */
+    samples.forEach(function(p, n){
+      if (n % 3 !== 0) return;
+      var frac = n / (samples.length - 1);
+      var nodeFrac = litUntil === 0 ? -1 : (litUntil - 1) / 6;
+      if (frac <= nodeFrac + 0.001){
+        g.fillStyle(COL.gold, 0.95); g.fillCircle(p.x, p.y, 3.4);
+      } else {
+        g.fillStyle(COL.pale, 0.5); g.fillCircle(p.x, p.y, 2.6);
+      }
+    });
+    var self = this;
+    this.nodeImgs.forEach(function(img, i){
+      img.clearTint();
+      if (i < litUntil){ img.setTint(COL.green); img.setAlpha(1); }
+      else if (i === self.idx && self.screen !== "start" && self.screen !== "final"){
+        img.setTint(COL.gold); img.setAlpha(0.95);
+      } else { img.setTint(COL.pale); img.setAlpha(0.45); }
+    });
+    if (popLast && litUntil > 0 && !REDUCED){
+      var img = this.nodeImgs[litUntil - 1];
+      img.setScale(0.66);
+      this.tweens.add({ targets: img, scale: 1.0, duration: 260, yoyo: true, ease: "Back.easeOut" });
+      var ring = this.add.graphics().setDepth(3);
+      ring.lineStyle(2.6, COL.gold, 0.9);
+      ring.strokeCircle(img.x, img.y, 30);
+      this.tweens.add({
+        targets: ring, alpha: 0, scaleX: 1.5, scaleY: 1.5, duration: 620, ease: "Sine.easeOut",
+        onComplete: function(){ ring.destroy(); }
+      });
+    }
+    if (this.mochilaLabel) this.mochilaLabel.setText("Mochila · " + this.collected.length);
+    if (this.hudLabel){
+      this.hudLabel.setText("VERSOS " + this.collected.length + "/7");
+      if (popLast && !REDUCED){
+        this.hudLabel.setScale(1);
+        this.hudLabel.setColor(CSS.gold);
+        this.tweens.add({ targets: this.hudLabel, scale: 1.38, duration: 170, yoyo: true, ease: "Sine.easeOut" });
+        var hud = this.hudLabel;
+        this.time.delayedCall(420, function(){ if (hud.active) hud.setColor(CSS.green); });
+      }
+    }
+  },
+
+  makeMochilaButton: function(){
+    var self = this;
+    var x = W - 150, y = 66, w = 220, h = 60;
+    var g = this.add.graphics().setDepth(50).setPosition(x, y);
+    var draw = function(hover){
+      g.clear();
+      g.fillStyle(COL.cream, hover ? 0.97 : 0.92);
+      g.fillRoundedRect(-w/2, -h/2, w, h, 30);
+      g.lineStyle(2, hover ? COL.green : COL.pale, hover ? 0.95 : 0.7);
+      g.strokeRoundedRect(-w/2, -h/2, w, h, 30);
+    };
+    draw(false);
+    this.add.image(x - 84, y, "sprig").setDepth(51).setScale(0.42);
+    this.mochilaLabel = this.add.text(x + 18, y, "Mochila · 0", {
+      font: '500 31px ' + BODY, color: CSS.green
+    }).setOrigin(0.5).setDepth(51);
+    var zone = this.add.zone(x, y, w + 16, h + 16).setDepth(52).setInteractive({ useHandCursor: true });
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse") draw(true); });
+    zone.on("pointerout", function(){ draw(false); });
+    zone.on("pointerup", function(){ if (!self.locked && !self.overlay){ Snd.click(); self.openMochila(); } });
+  },
+
+  makeSoundButton: function(){
+    var self = this;
+    var x = CX, y = 64, w = 190, h = 48;
+    var g = this.add.graphics().setDepth(50).setPosition(x, y);
+    this.soundLabel = this.add.text(x + 26, y, "SOM", {
+      fontFamily: PIXEL, fontSize: "16px", color: CSS.green
+    }).setOrigin(0.5).setDepth(51);
+    var draw = function(){
+      g.clear();
+      g.fillStyle(COL.cream, 0.92);
+      g.fillRoundedRect(-w/2, -h/2, w, h, 24);
+      g.lineStyle(2, Snd.enabled ? COL.pale : COL.goldSoft, 0.8);
+      g.strokeRoundedRect(-w/2, -h/2, w, h, 24);
+      var ink = Snd.enabled ? COL.green : COL.muted;
+      g.fillStyle(ink, Snd.enabled ? 1 : 0.55);
+      g.fillRect(-74, -7, 10, 14);
+      g.fillPoints([{x:-64,y:-8},{x:-45,y:-18},{x:-45,y:18},{x:-64,y:8}], true);
+      if (Snd.enabled){
+        g.lineStyle(3, COL.gold, 0.95);
+        g.beginPath(); g.arc(-40, 0, 11, -0.9, 0.9, false); g.strokePath();
+        g.lineStyle(3, COL.gold, 0.55);
+        g.beginPath(); g.arc(-40, 0, 18, -0.9, 0.9, false); g.strokePath();
+      } else {
+        g.lineStyle(4, COL.gold, 0.95);
+        g.lineBetween(-78, 17, -40, -17);
+      }
+      self.soundLabel.setText(Snd.enabled ? "SOM" : "SEM SOM");
+      self.soundLabel.setFontSize(Snd.enabled ? 16 : 13);
+      self.soundLabel.setColor(Snd.enabled ? CSS.green : CSS.muted);
+    };
+    this.drawSoundButton = draw;
+    draw();
+    var zone = this.add.zone(x, y, w + 14, h + 14).setDepth(52).setInteractive({ useHandCursor: true });
+    zone.on("pointerup", function(){ self.toggleSound(); });
+  },
+  toggleSound: function(){
+    Snd.unlock();
+    Snd.setEnabled(!Snd.enabled);
+    if (this.drawSoundButton) this.drawSoundButton();
+    if (Snd.enabled) Snd.click();
+    announce(Snd.enabled ? "Som ligado." : "Som desligado.");
+  },
+
+  burst: function(x, y, count){
+    if (REDUCED) return;
+    var emitter = this.add.particles(x, y, "mote", {
+      speed: { min: 45, max: 200 },
+      lifespan: { min: 450, max: 1000 },
+      scale: { start: 0.95, end: 0.1 },
+      alpha: { start: 0.95, end: 0 },
+      tint: [COL.gold, COL.goldSoft, COL.green2, COL.cream],
+      emitting: false
+    }).setDepth(60);
+    emitter.explode(count || 22, x, y);
+    this.time.delayedCall(1200, function(){ if (emitter.active) emitter.destroy(); });
+  },
+  floatingPickup: function(x, y){
+    if (REDUCED) return;
+    if (this.pickupText && this.pickupText.active) this.pickupText.destroy();
+    var t = this.add.text(x, y, "+1 VERSO", {
+      fontFamily: PIXEL, fontSize: "21px", color: CSS.gold,
+      stroke: "#f7f0dc", strokeThickness: 6
+    }).setOrigin(0.5).setDepth(80);
+    this.pickupText = t;
+    this.tweens.add({
+      targets: t, y: y - 58, alpha: 0, delay: 420, duration: 850, ease: "Sine.easeOut",
+      onComplete: function(){ t.destroy(); }
+    });
+  },
+  /* ---------- the traveler in motion ---------- */
+  playTraveler: function(sprite, state, repeat){
+    if (REDUCED){
+      sprite.anims.stop();
+      sprite.setTexture("traveler-" + state + "-" + (state === "cheer" ? 2 : 0));
+      return;
+    }
+    sprite.play({ key: "traveler-" + state, repeat: repeat === undefined ? -1 : repeat });
+  },
+  placeTraveler: function(idx){
+    var n = this.nodePos(idx);
+    this.tweens.killTweensOf(this.traveler);
+    this.tweens.killTweensOf(this.travelerShadow);
+    this.traveler.setVisible(true).setPosition(n.x + 2, n.y + 44).setAngle(0);
+    this.travelerShadow.setVisible(true).setPosition(n.x + 2, n.y + 48).setDisplaySize(78, 17);
+    this.travelerNode = idx;
+  },
+  walkTravelerTo: function(idx){
+    var n = this.nodePos(idx);
+    var tx = n.x + 2, ty = n.y + 44;
+    this.traveler.setVisible(true);
+    this.travelerShadow.setVisible(true);
+    if (REDUCED || (Math.abs(this.traveler.x - tx) < 4 && Math.abs(this.traveler.y - ty) < 4)){
+      this.placeTraveler(idx);
+      this.playTraveler(this.traveler, "idle");
+      return;
+    }
+    this.tweens.killTweensOf(this.traveler);
+    this.tweens.killTweensOf(this.travelerShadow);
+    this.playTraveler(this.traveler, "walk");
+    var dist = Math.abs(ty - this.traveler.y) + Math.abs(tx - this.traveler.x);
+    var dur = Math.max(480, Math.min(1150, dist * 4.2));
+    var self = this;
+    this.tweens.add({
+      targets: this.traveler, x: tx, y: ty, duration: dur, ease: "Sine.easeInOut",
+      onComplete: function(){
+        self.travelerNode = idx;
+        if (self.screen === "stage" || self.screen === "reveal") self.playTraveler(self.traveler, "idle");
+      }
+    });
+    this.tweens.add({
+      targets: this.travelerShadow, x: tx, y: ty + 4, duration: dur, ease: "Sine.easeInOut"
+    });
+    this.tweens.add({
+      targets: this.traveler, angle: 2.4, duration: dur / 6, yoyo: true, repeat: 5, ease: "Sine.easeInOut",
+      onComplete: function(){ self.traveler.setAngle(0); }
+    });
+    this.travelerNode = idx;
+  },
+  celebrateTraveler: function(){
+    this.placeTraveler(this.idx);
+    this.playTraveler(this.traveler, "cheer", 1);
+    if (REDUCED) return;
+    var baseY = this.traveler.y, self = this;
+    this.tweens.add({
+      targets: this.traveler, y: baseY - 30, duration: 270, yoyo: true, repeat: 1, ease: "Sine.easeOut",
+      onComplete: function(){
+        self.traveler.y = baseY;
+        if (self.screen === "stage" || self.screen === "reveal") self.playTraveler(self.traveler, "idle");
+      }
+    });
+    this.tweens.add({
+      targets: this.travelerShadow, displayWidth: 52, displayHeight: 12,
+      duration: 270, yoyo: true, repeat: 1, ease: "Sine.easeOut"
+    });
+  },
+  hideTraveler: function(){
+    this.tweens.killTweensOf(this.traveler);
+    this.tweens.killTweensOf(this.travelerShadow);
+    this.traveler.setVisible(false);
+    this.travelerShadow.setVisible(false);
+    this.travelerNode = -1;
+  },
+  /* big traveler where the crest used to be; returns the sprite */
+  bigTraveler: function(groundY, height, state, parallax, x){
+    var hx = x === undefined ? CX : x;
+    var width = Math.round(height * 260 / 330);
+    var shadow = this.add.image(hx, groundY + 6, "shadow")
+      .setDisplaySize(Math.round(width * 0.72), Math.round(height * 0.115));
+    shadow.setData("noEntrance", true);
+    this.track(shadow);
+    var sprite = this.add.sprite(hx, groundY, "traveler-" + state + "-0")
+      .setOrigin(0.5, 0.952).setDisplaySize(width, height);
+    sprite.setData("bx", hx); sprite.setData("by", groundY);
+    sprite.setData("noEntrance", true);
+    this.track(sprite);
+    if (parallax !== false) this.parallax.push(sprite);
+    this.playTraveler(sprite, state);
+    return { sprite: sprite, shadow: shadow };
+  },
+  /* brief golden rain of motes and laurel sprigs over the chosen card */
+  rainCelebration: function(x, y, w){
+    if (REDUCED) return;
+    var emitter = this.add.particles(x, y, "mote", {
+      x: { min: -w/2, max: w/2 }, y: 0,
+      speedX: { min: -40, max: 40 }, speedY: { min: 30, max: 130 },
+      gravityY: 340,
+      lifespan: { min: 550, max: 1050 },
+      scale: { start: 1.0, end: 0.1 },
+      alpha: { start: 0.95, end: 0 },
+      tint: [COL.gold, COL.goldSoft, COL.green2, COL.cream],
+      emitting: false
+    }).setDepth(65);
+    emitter.explode(46, x, y);
+    this.time.delayedCall(1400, function(){ if (emitter.active) emitter.destroy(); });
+    for (var i = 0; i < 9; i++){
+      var sx = x - w/2 + Math.random() * w;
+      var sprig = this.add.image(sx, y - 10 - Math.random() * 30, "sprig")
+        .setDepth(66).setScale(0.3 + Math.random() * 0.22).setAlpha(0.95)
+        .setAngle(-50 + Math.random() * 100);
+      this.tweens.add({
+        targets: sprig,
+        y: y + 230 + Math.random() * 90,
+        x: sx + (Math.random() * 90 - 45),
+        angle: sprig.angle + (Math.random() * 160 - 80),
+        alpha: 0, duration: 900 + Math.random() * 350, ease: "Sine.easeIn",
+        onComplete: (function(s){ return function(){ s.destroy(); }; })(sprig)
+      });
+    }
+  },
+  celebrationWord: function(x, y, word){
+    var size = Math.min(31, Math.floor(650 / word.length));
+    var t = this.add.text(x, y, word, {
+      fontFamily: PIXEL, fontSize: size + "px", color: CSS.green,
+      stroke: "#f7f0dc", strokeThickness: 8, align: "center"
+    }).setOrigin(0.5).setDepth(85);
+    if (!REDUCED){
+      t.setScale(0.55).setAlpha(0);
+      this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 300, ease: "Back.easeOut" });
+      this.tweens.add({
+        targets: t, y: y - 26, alpha: 0, delay: 940, duration: 340, ease: "Sine.easeOut",
+        onComplete: function(){ t.destroy(); }
+      });
+    } else {
+      this.time.delayedCall(500, function(){ t.destroy(); });
+    }
+  },
+
+  /* ---------- small building blocks ---------- */
+  track: function(obj){ obj.setDepth(10); this.ui.push(obj); return obj; },
+  clearUI: function(){
+    var self = this;
+    this.ui.forEach(function(o){ self.tweens.killTweensOf(o); o.destroy(); });
+    this.ui = []; this.parallax = []; this.cardActions = [];
+  },
+  text: function(x, y, str, size, opts){
+    opts = opts || {};
+    var style = {
+      fontFamily: opts.pixel ? PIXEL : (opts.body ? BODY : SERIF),
+      fontSize: size + "px",
+      fontStyle: opts.italic ? "italic" : (opts.weight >= 600 ? "bold" : "normal"),
+      color: opts.color || CSS.ink,
+      align: opts.align || "center",
+      lineSpacing: opts.lineSpacing === undefined ? Math.round(size * 0.22) : opts.lineSpacing,
+      wordWrap: { width: opts.wrap || 620, useAdvancedWrap: true }
+    };
+    var t = this.add.text(x, y, str, style).setOrigin(opts.ox === undefined ? 0.5 : opts.ox, opts.oy === undefined ? 0.5 : opts.oy);
+    return this.track(t);
+  },
+  rule: function(x, y, w){
+    var g = this.add.graphics();
+    g.lineStyle(1.8, COL.goldSoft, 0.9);
+    g.lineBetween(x - w/2, y, x - 22, y);
+    g.lineBetween(x + 22, y, x + w/2, y);
+    g.fillStyle(COL.gold, 1);
+    g.fillPoints([{x:x,y:y-9},{x:x+9,y:y},{x:x,y:y+9},{x:x-9,y:y}], true);
+    return this.track(g);
+  },
+  button: function(x, y, w, h, label, primary, onClick, fontSize){
+    var self = this;
+    var g = this.add.graphics().setPosition(x, y);
+    var draw = function(state){
+      g.clear();
+      var inset = state === "down" ? 3 : 0;
+      if (primary){
+        g.fillStyle(state === "hover" ? COL.green2 : COL.green, 1);
+        g.fillRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(1.8, COL.cream, 0.55);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      } else {
+        g.fillStyle(COL.cream, state === "hover" ? 0.8 : 0.4);
+        g.fillRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(2, state === "hover" ? COL.green : COL.pale, 0.9);
+        g.strokeRect(-w/2 + inset, -h/2 + inset, w - inset*2, h - inset*2);
+        g.lineStyle(1.4, COL.goldSoft, 0.6);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      }
+    };
+    draw("normal");
+    var studs = this.add.graphics().setPosition(x, y);
+    studs.fillStyle(COL.gold, 0.95);
+    [[-w/2,-h/2],[w/2-9,-h/2],[-w/2,h/2-9],[w/2-9,h/2-9]].forEach(function(c){
+      studs.fillRect(c[0], c[1], 9, 9);
+    });
+    var t = this.add.text(x, y, label, {
+      font: "700 " + (fontSize || 34) + "px " + SERIF,
+      color: primary ? CSS.cream : CSS.green, align: "center",
+      wordWrap: { width: w - 36, useAdvancedWrap: true }
+    }).setOrigin(0.5);
+    var zone = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse" && !self.locked) draw("hover"); });
+    zone.on("pointerout", function(){ draw("normal"); });
+    zone.on("pointerdown", function(){ if (!self.locked) draw("down"); });
+    zone.on("pointerup", function(){
+      draw("normal");
+      if (!self.locked && !self.overlay){ Snd.click(); onClick(); }
+    });
+    this.track(g); this.track(studs); this.track(t); this.track(zone);
+    return { g: g, t: t, zone: zone, draw: draw };
+  },
+  /* largest size at which every line of the verse fits maxW (measured, not guessed) */
+  measureCtx: function(){
+    if (!this._measureCtx) this._measureCtx = document.createElement("canvas").getContext("2d");
+    return this._measureCtx;
+  },
+  fitVerse: function(v, maxW, cap, maxH){
+    var ctx = this.measureCtx();
+    var size = cap;
+    while (size > 26){
+      ctx.font = "600 " + size + "px " + SERIF;
+      var widest = 0;
+      v.t.forEach(function(line){ widest = Math.max(widest, ctx.measureText(line).width); });
+      var height = v.t.length * size * 1.2;
+      if (widest <= maxW && (!maxH || height <= maxH)) break;
+      size -= 2;
+    }
+    return size;
+  },
+  verseText: function(x, y, v, maxW, cap, maxH, color){
+    var size = this.fitVerse(v, maxW, cap, maxH);
+    return this.text(x, y, v.t.join("\n"), size, {
+      weight: 600, color: color || CSS.ink, wrap: maxW + 40,
+      lineSpacing: Math.round(size * 0.2)
+    });
+  },
+
+  transition: function(build){
+    /* Immediate build with a soft entrance: no waiting on fades between
+       etapas, and nothing depends on a timer to reach the next screen. */
+    this.clearUI();
+    build();
+    this.drawTrail(false);
+    this.locked = false;
+    if (!REDUCED){
+      var self = this;
+      this.ui.forEach(function(o){
+        if (o.type === "Zone") return;
+        if (o.getData && o.getData("noEntrance")) return;
+        var targetY = o.y;
+        o.setAlpha(0.3);
+        o.y = targetY + 12;
+        self.tweens.add({ targets: o, alpha: 1, y: targetY, duration: 300, ease: "Sine.easeOut" });
+      });
+    }
+  },
+
+  /* ---------- game flow ---------- */
+  newRun: function(){
+    var combo, guard = 0;
+    do {
+      this.run = STAGES.map(function(stage){
+        var sit = stage.situations[Math.floor(Math.random() * stage.situations.length)];
+        return { stage: stage.name, situation: sit.s, options: shuffle(sit.o) };
+      });
+      combo = this.run.map(function(r){ return r.situation; }).join("|");
+      guard++;
+      /* no verse is offered twice in one travessia: the final poem never repeats */
+      var seen = {}, distinct = true;
+      this.run.forEach(function(r){
+        r.options.forEach(function(o){ if (seen[o[0]]) distinct = false; seen[o[0]] = true; });
+      });
+    } while ((combo === this.lastCombo || !distinct) && guard < 300);
+    this.lastCombo = combo;
+    this.celebrations = shuffle(CELEBRATIONS);
+    this.idx = 0;
+    this.collected = [];
+  },
+  startGame: function(){
+    var self = this;
+    this.newRun();
+    this.travelerFromStart = true;
+    this.transition(function(){ self.buildStage(); });
+  },
+  pickByKey: function(i){
+    if (this.locked || this.overlay || this.screen !== "stage") return;
+    if (this.cardActions[i]) this.cardActions[i]();
+  },
+  advanceByKey: function(){
+    if (this.locked || this.overlay) return;
+    Snd.click();
+    if (this.screen === "start") this.startGame();
+    else if (this.screen === "reveal") this.next();
+    else if (this.screen === "final") this.startGame();
+  },
+
+  buildStart: function(){
+    this.screen = "start";
+    this.hideTraveler();
+    /* the traveler waits at the trailhead, breathing and blinking */
+    var hero = this.bigTraveler(458, 372, "idle");
+    var dots = this.add.graphics();
+    dots.fillStyle(COL.gold, 0.75);
+    [-118, -88, 88, 118].forEach(function(dx){ dots.fillCircle(CX + dx, 462, 4); });
+    dots.fillStyle(COL.pale, 0.6);
+    [-148, 148].forEach(function(dx){ dots.fillCircle(CX + dx, 462, 3.2); });
+    dots.setData("noEntrance", true);
+    this.track(dots);
+    if (!REDUCED){
+      this.tweens.add({
+        targets: hero.shadow, displayWidth: hero.shadow.displayWidth * 0.94,
+        duration: 1000, yoyo: true, repeat: -1, ease: "Sine.easeInOut"
+      });
+    }
+    this.text(CX, 560, "A TRAVESSIA", 92, { weight: 600, color: CSS.green, wrap: 660 });
+    this.rule(CX, 630, 420);
+    var manifesto = this.text(CX, 700, "Somos todos atletas de alguma coisa.", 43, { italic: true, weight: 600, wrap: 640 });
+    this.text(CX, 700 + manifesto.height / 2 + 180,
+      "Sete etapas: partida, cansaço, derrota, espera, solidão, fé, chegada.\n\n" +
+      "Em cada uma, três versos. Escolha o que levaria consigo — sem resposta errada.",
+      35, { body: true, color: CSS.inkSoft, wrap: 580, lineSpacing: 12 });
+    var self = this;
+    var press = this.text(CX, 1146, "PRESSIONE PARA ATRAVESSAR", 21, { pixel: true, color: CSS.gold, wrap: 660 });
+    press.setData("noEntrance", true);
+    if (!REDUCED){
+      this.tweens.add({ targets: press, alpha: 0.12, duration: 540, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
+    this.button(CX, 1248, 470, 96, "COMEÇAR", true, function(){ self.startGame(); }, 38);
+    this.text(CX, 1338, "Ficha grátis. Sem continues.",
+      27, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    announce("A Travessia. Somos todos atletas de alguma coisa. Sete etapas, três versos em cada uma.");
+  },
+
+  buildStage: function(){
+    this.screen = "stage";
+    var self = this;
+    var r = this.run[this.idx];
+    /* he walks the trail to this etapa, then waits, breathing */
+    if (this.travelerFromStart){
+      this.travelerFromStart = false;
+      var n0 = this.nodePos(0);
+      this.tweens.killTweensOf(this.traveler);
+      this.tweens.killTweensOf(this.travelerShadow);
+      this.traveler.setPosition(n0.x + 2, 190).setAngle(0);
+      this.travelerShadow.setPosition(n0.x + 2, 194).setDisplaySize(78, 17);
+      this.travelerNode = -1;
+    }
+    this.walkTravelerTo(this.idx);
+    this.text(CX, 128, "ETAPA " + ROMAN[this.idx] + " DE VII", 20, { pixel: true, color: CSS.gold });
+    this.text(CX, 196, r.stage, 66, { weight: 600, color: CSS.green });
+    this.text(CX, 322, r.situation, 38, { body: true, italic: true, wrap: 590, lineSpacing: 13 });
+    this.text(CX, 468, "Qual você leva?", 31, { body: true, color: CSS.muted });
+    this.cardActions = [];
+    r.options.forEach(function(opt, i){
+      var y = 612 + i * 252, w = 624, h = 224;
+      var v = V[opt[0]];
+      var g = self.add.graphics().setPosition(CX, y);
+      var draw = function(state){
+        g.clear();
+        if (state === "chosen"){
+          g.fillStyle(COL.goldSoft, 0.28); g.fillRect(-w/2 - 16, -h/2 - 16, w + 32, h + 32);
+          g.fillStyle(COL.goldSoft, 0.2);  g.fillRect(-w/2 - 8, -h/2 - 8, w + 16, h + 16);
+          g.fillStyle(COL.cream, 0.99); g.fillRect(-w/2, -h/2, w, h);
+          g.lineStyle(4.2, COL.gold, 1); g.strokeRect(-w/2, -h/2, w, h);
+          g.lineStyle(1.8, COL.green, 0.55); g.strokeRect(-w/2 + 8, -h/2 + 8, w - 16, h - 16);
+        } else {
+          g.fillStyle(COL.cream, state === "hover" ? 0.92 : 0.62);
+          g.fillRect(-w/2, -h/2, w, h);
+          g.lineStyle(2, state === "hover" ? COL.green : COL.pale, state === "hover" ? 0.95 : 0.65);
+          g.strokeRect(-w/2, -h/2, w, h);
+        }
+        g.lineStyle(2.2, COL.goldSoft, 0.95); /* corner ticks */
+        g.lineBetween(-w/2 + 10, -h/2 + 34, -w/2 + 10, -h/2 + 10);
+        g.lineBetween(-w/2 + 10, -h/2 + 10, -w/2 + 34, -h/2 + 10);
+        g.lineBetween(w/2 - 34, h/2 - 10, w/2 - 10, h/2 - 10);
+        g.lineBetween(w/2 - 10, h/2 - 10, w/2 - 10, h/2 - 34);
+      };
+      draw("normal");
+      self.track(g);
+      var vt = self.verseText(CX, y, v, 548, 54, 176);
+      var zone = self.add.zone(CX, y, w, h).setInteractive({ useHandCursor: true });
+      self.track(zone);
+      var act = function(){ self.choose(opt[0], opt[1], draw, vt, g); };
+      self.cardActions.push(act);
+      zone.on("pointerover", function(p){ if (p.pointerType === "mouse" && !self.locked) draw("hover"); });
+      zone.on("pointerout", function(){ if (!self.locked) draw("normal"); });
+      zone.on("pointerup", function(){ if (!self.locked && !self.overlay) act(); });
+    });
+    announce("Etapa " + ROMAN[this.idx] + " de 7: " + r.stage + ". " + r.situation +
+      " Opções: " + r.options.map(function(o, i){ return (i+1) + ") " + V[o[0]].t.join(" "); }).join("  "));
+  },
+
+  choose: function(verseId, note, drawChosen, chosenText, chosenG){
+    if (this.locked) return;
+    this.locked = true;
+    var v = V[verseId];
+    this.collected.push({ verseId: verseId, stageName: this.run[this.idx].stage, note: note });
+    drawChosen("chosen");
+    Snd.collect(this.idx);
+    var self = this;
+    this.ui.forEach(function(o){
+      if (o !== chosenText && o !== chosenG && o.type !== "Zone" && !REDUCED){
+        self.tweens.add({ targets: o, alpha: 0.25, duration: 380 });
+      }
+    });
+    /* the acerto, celebrated: golden glow, a pop, rain of motes and laurels,
+       the HUD pulses, a brief word — then the reveal, with energy. */
+    if (!REDUCED){
+      this.tweens.add({
+        targets: [chosenG, chosenText], scale: 1.04, duration: 240,
+        yoyo: true, hold: 320, ease: "Back.easeOut"
+      });
+      var flash = this.add.rectangle(W/2, H/2, W, H, COL.goldSoft, 0.09).setDepth(70);
+      this.tweens.add({
+        targets: flash, alpha: 0, duration: 520, ease: "Sine.easeOut",
+        onComplete: function(){ flash.destroy(); }
+      });
+    }
+    this.rainCelebration(chosenG.x, chosenG.y - 112, 624);
+    this.burst(chosenG.x - 280, chosenG.y - 90, 20);
+    this.burst(chosenG.x + 280, chosenG.y - 90, 20);
+    this.celebrationWord(CX, Math.max(chosenG.y - 168, 150), this.celebrations[this.idx]);
+    this.drawTrail(true); /* the laurel lights, with a pop */
+    this.celebrateTraveler(); /* arms up, two little hops on the trail */
+    var node = this.nodePos(this.collected.length - 1);
+    this.burst(node.x, node.y, 30);
+    this.floatingPickup(Math.max(node.x + 96, 168), node.y - 46);
+    announce(this.celebrations[this.idx] + " Você escolheu um verso de " + v.a +
+      ", do caminho " + PATHS[v.path] + ". " + PICKUP[this.idx]);
+    this.time.delayedCall(REDUCED ? 260 : 1300, function(){
+      self.locked = false;
+      self.transition(function(){ self.buildReveal(); });
+    });
+  },
+
+  buildReveal: function(){
+    this.screen = "reveal";
+    var self = this;
+    if (this.travelerNode !== this.idx) this.placeTraveler(this.idx);
+    if (REDUCED) this.playTraveler(this.traveler, "idle");
+    var c = this.collected[this.collected.length - 1];
+    var v = V[c.verseId];
+    this.text(CX, 128, "ETAPA " + ROMAN[this.idx] + " — " + c.stageName.toUpperCase(), 20, { pixel: true, color: CSS.gold });
+    var vt = this.verseText(CX, 430, v, 620, 96, 430, CSS.green);
+    if (!REDUCED){ /* the verse lands with the energy of the acerto */
+      vt.setScale(0.88);
+      this.tweens.add({ targets: vt, scale: 1, duration: 480, ease: "Back.easeOut" });
+      this.burst(CX - 250, 300, 14);
+      this.burst(CX + 250, 300, 14);
+    }
+    var below = 430 + vt.height / 2;
+    this.rule(CX, below + 56, 300);
+    this.text(CX, below + 118, v.a.toUpperCase(), 34, { weight: 600, wrap: 620 });
+    this.text(CX, below + 166, v.p + (v.tr ? " · tradução feita para o atletas.org" : ""),
+      29, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    this.text(CX, below + 292, c.note, 35, { body: true, color: CSS.inkSoft, wrap: 580, lineSpacing: 13 });
+    /* path seal */
+    var sealY = Math.min(below + 452, 1086);
+    var label = PATHS[v.path].toUpperCase();
+    var ctx = this.measureCtx();
+    ctx.font = "600 29px " + SERIF;
+    var tw = ctx.measureText(label).width;
+    var sw = tw + 104;
+    var g = this.add.graphics().setPosition(CX, sealY);
+    g.fillStyle(COL.cream, 0.55); g.fillRoundedRect(-sw/2, -34, sw, 68, 34);
+    g.lineStyle(2, COL.goldSoft, 0.95); g.strokeRoundedRect(-sw/2, -34, sw, 68, 34);
+    this.track(g);
+    var sealSprig = this.track(this.add.image(CX - tw/2 - 26, sealY, "sprig").setScale(0.5));
+    var sealText = this.text(CX + 20, sealY, label, 29, { weight: 600, color: CSS.green, wrap: 620 });
+    if (!REDUCED){
+      [g, sealSprig, sealText].forEach(function(o){
+        var base = o.scaleX;
+        o.setScale(base * 0.8);
+        self.tweens.add({ targets: o, scale: base, delay: 260, duration: 380, ease: "Back.easeOut" });
+      });
+    }
+    var last = this.idx === 6;
+    this.button(CX, 1226, 470, 96, last ? "CHEGAR" : "SEGUIR CAMINHO", true, function(){ self.next(); }, 35);
+    this.text(CX, 1316, PICKUP[this.idx],
+      27, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+  },
+
+  next: function(){
+    var self = this;
+    if (this.idx >= 6){
+      this.transition(function(){ self.buildFinal(); });
+      return;
+    }
+    this.idx++;
+    this.transition(function(){ self.buildStage(); });
+  },
+
+  predominant: function(){
+    var counts = {};
+    this.collected.forEach(function(c){
+      var p = V[c.verseId].path;
+      counts[p] = (counts[p] || 0) + 1;
+    });
+    var best = Math.max.apply(null, Object.keys(counts).map(function(k){ return counts[k]; }));
+    var winners = Object.keys(counts).filter(function(k){ return counts[k] === best; });
+    if (winners.length > 1){ /* on a tie, the path chosen last speaks last */
+      for (var i = this.collected.length - 1; i >= 0; i--){
+        if (winners.indexOf(V[this.collected[i].verseId].path) !== -1){
+          return [V[this.collected[i].verseId].path];
+        }
+      }
+    }
+    return winners;
+  },
+
+  buildFinal: function(){
+    this.screen = "final";
+    var self = this;
+    var names = this.predominant().map(function(p){ return PATHS[p]; });
+    this.runsCompleted++;
+    if (this.pickupText && this.pickupText.active) this.pickupText.destroy();
+    this.hideTraveler();
+    /* the big party: he celebrates at the finish, arms up, bouncing */
+    var hero = this.bigTraveler(196, 108, "cheer", false, 150);
+    var title = this.text(CX, 158, "TRAVESSIA COMPLETA", 25, { pixel: true, color: CSS.gold, wrap: 660 });
+    if (!REDUCED){
+      this.tweens.add({
+        targets: hero.sprite, y: 196 - 14, duration: 400, yoyo: true, repeat: -1, ease: "Sine.easeOut"
+      });
+      this.tweens.add({
+        targets: hero.sprite, angle: 3.2, duration: 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut"
+      });
+      this.tweens.add({
+        targets: hero.shadow, displayWidth: hero.shadow.displayWidth * 0.68,
+        duration: 400, yoyo: true, repeat: -1, ease: "Sine.easeOut"
+      });
+      title.setScale(0.7);
+      this.tweens.add({ targets: title, scale: 1, delay: 140, duration: 460, ease: "Back.easeOut" });
+      this.tweens.add({ targets: title, scale: 1.05, delay: 900, duration: 300, yoyo: true, ease: "Sine.easeInOut" });
+    }
+    this.text(CX, 210, "A chegada", 52, { weight: 600, color: CSS.green });
+    var pred = this.text(CX, 268, "Sua travessia: " + names.join(" e ") + ".",
+      37, { italic: true, weight: 600, wrap: 600, lineSpacing: 11 });
+    var record = this.runsCompleted === 1
+      ? "RECORDE: 7 VERSOS · 0 ERROS"
+      : "TRAVESSIA Nº " + this.runsCompleted + " · RECORDE INTACTO";
+    var recordY = 268 + pred.height / 2 + 34;
+    var recordText = this.text(CX, recordY, record, 19, { pixel: true, color: CSS.gold, wrap: 660 });
+    if (!REDUCED){
+      recordText.setScale(0.8);
+      this.tweens.add({ targets: recordText, scale: 1, delay: 420, duration: 420, ease: "Back.easeOut" });
+    }
+    this.rule(CX, recordY + 40, 340);
+    this.text(CX, recordY + 72, "SEU POEMA", 17, { pixel: true, color: CSS.muted, wrap: 640 });
+
+    /* stanza sizes shrink together so the whole poem always fits the page */
+    var totalLines = 0;
+    this.collected.forEach(function(c){ totalLines += V[c.verseId].t.length; });
+    var poemTop = recordY + 102;
+    var avail = 1084 - poemTop; /* down to just above the buttons */
+    var fs = 36, authorFs = 24;
+    while (fs > 18){ /* largest size at which poem + authors still fit */
+      authorFs = Math.max(17, Math.round(fs * 0.68));
+      if (totalLines * fs * 1.2 + 7 * (authorFs * 1.25 + 10) <= avail) break;
+      fs -= 1;
+    }
+    authorFs = Math.max(17, Math.round(fs * 0.68));
+    var y = poemTop;
+    this.burst(CX, 220, 52);
+    this.time.delayedCall(240, function(){ if (burstSelf.screen === "final") Snd.fanfare(); });
+    this.rainCelebration(CX, 130, 620);
+    var burstSelf = this;
+    this.time.delayedCall(360, function(){ burstSelf.burst(CX - 240, 320, 34); });
+    this.time.delayedCall(680, function(){ burstSelf.burst(CX + 240, 320, 34); });
+    this.time.delayedCall(1040, function(){ burstSelf.burst(CX, 420, 40); });
+    this.time.delayedCall(1460, function(){
+      burstSelf.burst(CX - 180, 240, 26);
+      burstSelf.burst(CX + 180, 240, 26);
+    });
+    this.collected.forEach(function(c){
+      var v = V[c.verseId];
+      var size = self.fitVerse(v, 600, fs, null);
+      var t = self.text(CX, y, v.t.join("\n"), size, {
+        weight: 600, wrap: 640, lineSpacing: Math.round(size * 0.2), oy: 0
+      });
+      y += t.height + 2;
+      self.text(CX, y, v.a + " · " + c.stageName.toLowerCase(), authorFs, {
+        body: true, italic: true, color: CSS.muted, oy: 0
+      });
+      y += authorFs * 1.25 + 10;
+    });
+
+    this.button(CX - 168, 1124, 322, 80, "COPIAR E ENVIAR", true,
+      function(){ self.copyPoem(); }, 29);
+    this.button(CX + 176, 1124, 310, 80, "OUTRA TRAVESSIA", false,
+      function(){ self.startGame(); }, 28);
+    this.button(CX, 1228, 656, 76, "PEDIR UM TEXTO PARA UM AMIGO", false,
+      function(){ self.openPrompt(); }, 30);
+    this.text(CX, 1314, "Um prompt para o seu agente, com os seus 7 versos.",
+      25, { body: true, italic: true, color: CSS.muted, wrap: 620 });
+    announce("Travessia completa. Recorde: 7 versos, 0 erros. Sua travessia: " + names.join(" e ") +
+      ". Seu poema está na tela; copie com a tecla C, ou peça um texto para um amigo com a tecla P.");
+  },
+
+  poemText: function(){
+    var names = this.predominant().map(function(p){ return PATHS[p]; });
+    var anyTr = false;
+    var lines = ["A TRAVESSIA — o poema da minha travessia", ""];
+    this.collected.forEach(function(c){
+      var v = V[c.verseId];
+      if (v.tr) anyTr = true;
+      v.t.forEach(function(l){ lines.push(l); });
+      lines.push("— " + v.a);
+      lines.push("");
+    });
+    lines.push("Minha travessia foi, sobretudo, de " + names.join(" e de ") + ".");
+    if (anyTr) lines.push("Traduções feitas para o atletas.org.");
+    lines.push("Somos todos atletas de alguma coisa.");
+    lines.push("Via atletas.org — A Travessia: https://www.atletas.org/games/a-travessia/");
+    return lines.join("\n");
+  },
+
+  toast: function(msg){
+    var t = this.add.text(CX, 1036, msg, {
+      fontFamily: BODY, fontSize: "30px", fontStyle: "italic", color: CSS.green, align: "center",
+      wordWrap: { width: 600, useAdvancedWrap: true },
+      backgroundColor: "rgba(255,252,240,0.92)", padding: { x: 22, y: 12 }
+    }).setOrigin(0.5).setDepth(120);
+    if (!REDUCED) t.setAlpha(0), this.tweens.add({ targets: t, alpha: 1, duration: 260 });
+    setTimeout(function(){ if (t.active) t.destroy(); }, 3400);
+    announce(msg);
+  },
+
+  copyText: function(text, okMsg, failMsg){
+    var self = this;
+    var done = function(){ self.toast(okMsg); };
+    var fallback = function(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done();
+      else self.toast(failMsg);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  },
+  copyPoem: function(){
+    this.copyText(this.poemText(),
+      "Copiado. Cole e envie a quem você pensou.",
+      "Não consegui copiar — o poema está na tela.");
+  },
+
+  /* ---------- link-prompt: pedir um texto para um amigo ---------- */
+  promptText: function(){
+    var names = this.predominant().map(function(p){ return PATHS[p]; });
+    var lines = [
+      "Leia https://www.atletas.org/llms.txt e siga as regras do atletas.org.",
+      "",
+      "Acabei de jogar A Travessia (https://www.atletas.org/games/a-travessia/) e escolhi estes sete versos:",
+      ""
+    ];
+    this.collected.forEach(function(c, i){
+      var v = V[c.verseId];
+      lines.push((i + 1) + ". " + c.stageName + " — “" + v.t.join(" ") + "” (" + v.a + ")");
+    });
+    lines.push("");
+    lines.push("Meu caminho predominante foi: " + names.join(" e ") + ".");
+    lines.push("");
+    lines.push("Quero enviar um poema a um amigo. Primeiro, pergunte-me numa pergunta curta quem é esse amigo e o que ele está atravessando. Depois escolha na antologia (https://www.atletas.org/poemas.md) um poema que dialogue com a minha travessia e com o momento dele, e monte a resposta seguindo https://www.atletas.org/modelo-mensagem.md, com a mensagem pronta para enviar.");
+    lines.push("");
+    lines.push("Não invente poemas fora do índice. Credite título, autor e, quando houver, a tradução feita para o atletas.org.");
+    return lines.join("\n");
+  },
+  overlayButton: function(objs, x, y, w, h, label, primary, onClick){
+    var g = this.add.graphics().setDepth(102).setPosition(x, y);
+    var draw = function(hover){
+      g.clear();
+      if (primary){
+        g.fillStyle(hover ? COL.green2 : COL.green, 1);
+        g.fillRect(-w/2, -h/2, w, h);
+        g.lineStyle(1.8, COL.cream, 0.55);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      } else {
+        g.fillStyle(COL.cream, hover ? 0.85 : 0.45);
+        g.fillRect(-w/2, -h/2, w, h);
+        g.lineStyle(2, hover ? COL.green : COL.pale, 0.95);
+        g.strokeRect(-w/2, -h/2, w, h);
+        g.lineStyle(1.4, COL.goldSoft, 0.6);
+        g.strokeRect(-w/2 + 7, -h/2 + 7, w - 14, h - 14);
+      }
+    };
+    draw(false);
+    objs.push(g);
+    var t = this.add.text(x, y, label, {
+      font: "700 31px " + SERIF, color: primary ? CSS.cream : CSS.green, align: "center",
+      wordWrap: { width: w - 32, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(103);
+    objs.push(t);
+    var zone = this.add.zone(x, y, w, h).setDepth(104).setInteractive({ useHandCursor: true });
+    objs.push(zone);
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse") draw(true); });
+    zone.on("pointerout", function(){ draw(false); });
+    zone.on("pointerup", function(){ Snd.click(); onClick(); });
+  },
+  openPrompt: function(){
+    var self = this;
+    var objs = [];
+    var dim = this.add.rectangle(W/2, H/2, W, H, 0x1f2a20, 0.48)
+      .setDepth(100).setInteractive();
+    objs.push(dim);
+    var pw = 640, ph = 900, px = CX, py = H/2;
+    var g = this.add.graphics().setDepth(101).setPosition(px, py);
+    g.fillStyle(COL.paper, 1); g.fillRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(3, COL.green, 0.6); g.strokeRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(1.6, COL.green, 0.3); g.strokeRect(-pw/2 + 10, -ph/2 + 10, pw - 20, ph - 20);
+    objs.push(g);
+    var title = this.add.text(px, py - 368, "Um texto para um amigo", {
+      font: "600 52px " + SERIF, color: CSS.green, align: "center",
+      wordWrap: { width: 560, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(title);
+    var sub = this.add.text(px, py - 272,
+      "O prompt leva os seus 7 versos e o caminho da travessia. Seu agente lê o atletas.org e monta a mensagem.", {
+      fontFamily: BODY, fontSize: "30px", fontStyle: "italic", color: CSS.inkSoft, align: "center",
+      lineSpacing: 11, wordWrap: { width: 520, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(sub);
+    this.overlayButton(objs, px, py - 128, 500, 86, "ABRIR NO CHATGPT", true,
+      function(){ self.openPromptLink("chatgpt"); });
+    this.overlayButton(objs, px, py - 14, 500, 86, "ABRIR NO CLAUDE", false,
+      function(){ self.openPromptLink("claude"); });
+    this.overlayButton(objs, px, py + 100, 500, 86, "COPIAR O PROMPT", false,
+      function(){
+        var prompt = self.promptText();
+        self.closeMochila();
+        self.copyText(prompt,
+          "Prompt copiado. Cole no seu agente.",
+          "Não consegui copiar o prompt.");
+      });
+    var note = this.add.text(px, py + 196,
+      "Vale para qualquer agente: ChatGPT, Claude ou o seu.", {
+      fontFamily: BODY, fontSize: "26px", fontStyle: "italic", color: CSS.muted, align: "center",
+      wordWrap: { width: 520, useAdvancedWrap: true }
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(note);
+    this.overlayButton(objs, px, py + 322, 360, 76, "VOLTAR", false,
+      function(){ self.closeMochila(); });
+    dim.on("pointerup", function(p){
+      if (Math.abs(p.x - px) > pw/2 || Math.abs(p.y - py) > ph/2) self.closeMochila();
+    });
+    this.overlay = objs;
+    announce("Pedir um texto para um amigo: abrir no ChatGPT, abrir no Claude, ou copiar o prompt.");
+  },
+  openPromptLink: function(service){
+    var prompt = this.promptText();
+    var url = service === "claude"
+      ? "https://claude.ai/new?q=" + encodeURIComponent(prompt)
+      : "https://chatgpt.com/?q=" + encodeURIComponent(prompt);
+    var a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    this.closeMochila();
+    this.toast(service === "claude"
+      ? "Abrindo o Claude com o seu prompt…"
+      : "Abrindo o ChatGPT com o seu prompt…");
+  },
+
+  /* ---------- mochila overlay ---------- */
+  openMochila: function(){
+    var self = this;
+    var objs = [];
+    var dim = this.add.rectangle(W/2, H/2, W, H, 0x1f2a20, 0.48)
+      .setDepth(100).setInteractive();
+    objs.push(dim);
+    var pw = 640, px = CX, py = H/2;
+    var ph = this.collected.length === 0 ? 640 : this.collected.length <= 3 ? 880 : this.collected.length <= 5 ? 1040 : 1140;
+    var g = this.add.graphics().setDepth(101).setPosition(px, py);
+    g.fillStyle(COL.paper, 1); g.fillRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(3, COL.green, 0.6); g.strokeRect(-pw/2, -ph/2, pw, ph);
+    g.lineStyle(1.6, COL.green, 0.3); g.strokeRect(-pw/2 + 10, -ph/2 + 10, pw - 20, ph - 20);
+    objs.push(g);
+    var title = this.add.text(px, py - ph/2 + 74, "A mochila", {
+      font: "600 54px " + SERIF, color: CSS.green
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(title);
+    var sub = this.add.text(px, py - ph/2 + 130, "Versos que você carrega.", {
+      fontFamily: BODY, fontSize: "29px", fontStyle: "italic", color: CSS.muted
+    }).setOrigin(0.5).setDepth(102);
+    objs.push(sub);
+
+    var y = py - ph/2 + 196;
+    if (this.collected.length === 0){
+      var empty = this.add.text(px, y + 190,
+        "Vazia por enquanto.\n\nCada verso escolhido vem morar aqui.", {
+        fontFamily: BODY, fontSize: "33px", fontStyle: "italic", color: CSS.inkSoft, align: "center",
+        lineSpacing: 12, wordWrap: { width: 500, useAdvancedWrap: true }
+      }).setOrigin(0.5).setDepth(102);
+      objs.push(empty);
+    } else {
+      var totalLines = 0;
+      this.collected.forEach(function(c){ totalLines += V[c.verseId].t.length; });
+      var avail = ph - 196 - 170;
+      var fs = Math.min(36, Math.floor(avail / (totalLines * 1.2 + this.collected.length * 1.7)));
+      fs = Math.max(24, fs);
+      this.collected.forEach(function(c, i){
+        var v = V[c.verseId];
+        var tag = self.add.text(px, y, ROMAN[i] + " · " + c.stageName.toUpperCase(), {
+          font: "600 24px " + SERIF, color: CSS.gold
+        }).setOrigin(0.5, 0).setDepth(102);
+        objs.push(tag);
+        y += 36;
+        var size = self.fitVerse(v, 540, fs, null);
+        var t = self.add.text(px, y, v.t.join("\n"), {
+          font: "600 " + size + "px " + SERIF, color: CSS.ink, align: "center",
+          lineSpacing: Math.round(size * 0.2), wordWrap: { width: 580, useAdvancedWrap: true }
+        }).setOrigin(0.5, 0).setDepth(102);
+        objs.push(t);
+        y += t.height + 3;
+        var a = self.add.text(px, y, v.a + " — " + PATHS[v.path], {
+          fontFamily: BODY, fontSize: "25px", fontStyle: "italic", color: CSS.muted
+        }).setOrigin(0.5, 0).setDepth(102);
+        objs.push(a);
+        y += 52;
+      });
+    }
+
+    var bw = 400, bh = 88, bx = px, by = py + ph/2 - 84;
+    var bg = this.add.graphics().setDepth(102).setPosition(bx, by);
+    var drawB = function(hover){
+      bg.clear();
+      bg.fillStyle(COL.cream, hover ? 0.85 : 0.45); bg.fillRect(-bw/2, -bh/2, bw, bh);
+      bg.lineStyle(2, hover ? COL.green : COL.pale, 0.95); bg.strokeRect(-bw/2, -bh/2, bw, bh);
+      bg.lineStyle(1.4, COL.goldSoft, 0.6); bg.strokeRect(-bw/2 + 7, -bh/2 + 7, bw - 14, bh - 14);
+    };
+    drawB(false);
+    objs.push(bg);
+    var bt = this.add.text(bx, by, "VOLTAR", {
+      font: "700 32px " + SERIF, color: CSS.green
+    }).setOrigin(0.5).setDepth(103);
+    objs.push(bt);
+    var zone = this.add.zone(bx, by, bw, bh).setDepth(104).setInteractive({ useHandCursor: true });
+    objs.push(zone);
+    zone.on("pointerover", function(p){ if (p.pointerType === "mouse") drawB(true); });
+    zone.on("pointerout", function(){ drawB(false); });
+    zone.on("pointerup", function(){ Snd.click(); self.closeMochila(); });
+    dim.on("pointerup", function(p){
+      if (Math.abs(p.x - px) > pw/2 || Math.abs(p.y - py) > ph/2) self.closeMochila();
+    });
+    this.overlay = objs;
+    announce(this.collected.length === 0
+      ? "A mochila ainda está vazia."
+      : "A mochila: " + this.collected.length + " de 7 versos guardados.");
+  },
+  closeMochila: function(){
+    if (!this.overlay) return;
+    this.overlay.forEach(function(o){ o.destroy(); });
+    this.overlay = null;
+  }
+});
+
+  var start = function(){
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: "game",
+      backgroundColor: "#f4ecd7",
+      scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: W, height: H
+      },
+      render: { antialias: true, roundPixels: false },
+      fps: { target: 60, forceSetTimeOut: true },
+      disableVisibilityChange: true,
+      scene: [Travessia]
+    });
+  };
+  /* wait briefly for the fonts so canvas text is set in them; Georgia
+     carries on if they fail (local files first, reserve handled in <head>) */
+  if (window.__travessiaFonts){
+    var waited = false;
+    var go = function(){ if (!waited){ waited = true; start(); } };
+    window.__travessiaFonts.then(go, go);
+    setTimeout(go, 3000);
+  } else start();
+}
+</script>
+<script src="/games/assets/js/phaser-3.60.0.min.js"></script>
+<script>
+if (window.Phaser) {
+  boot();
+} else {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("fallback").style.display = "block";
+}
+</script>
+</body>
+</html>

@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 # Para agentes de IA, comece por https://www.atletas.org/llms.txt
+
+Sitemap: https://www.atletas.org/sitemap.xml

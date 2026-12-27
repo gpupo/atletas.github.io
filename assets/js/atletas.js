@@ -65,22 +65,90 @@
     if (claude) claude.href = links.claude;
   }
 
+  var imageSearch = $("#buscar-imagem");
+  if (imageSearch) {
+    var entries = $$("[data-image-alt]");
+    function filterImages() {
+      var query = norm(imageSearch.value.trim());
+      var count = 0;
+      entries.forEach(function (entry) {
+        var text = entry.textContent + " " + entry.getAttribute("data-image-alt");
+        entry.hidden = !norm(text).includes(query);
+        if (!entry.hidden) count++;
+      });
+      $("#resultado-imagens").textContent = count === 0 ? "Nenhuma imagem encontrada." :
+        count + (count === 1 ? " imagem" : " imagens");
+    }
+    imageSearch.addEventListener("input", filterImages);
+    $$('#por-pagina a[href^="#imagem-"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        imageSearch.value = "";
+        filterImages();
+      });
+    });
+  }
+
   /* ---------- página inicial: busca, caminhos, idiomas e lotes ---------- */
+  var menu = $("#menu");
+  var toggle = $(".menu-toggle");
+  toggle.addEventListener("click", function () {
+    var active = $(".poem-page") ? "#leituras" : "";
+    $$("#manifesto, #caminhos, #leituras").forEach(function (section) {
+      if (section.getBoundingClientRect().top <= 100) active = "#" + section.id;
+    });
+    $$("#menu nav a").forEach(function (link) {
+      var current = link.hash ? link.hash === active && !link.search : link.pathname === location.pathname;
+      if (current) link.setAttribute("aria-current", link.hash ? "location" : "page");
+      else link.removeAttribute("aria-current");
+    });
+    toggle.setAttribute("aria-expanded", "true");
+    menu.showModal();
+    menu.scrollTop = 0;
+  });
+  menu.addEventListener("keydown", function (event) {
+    if (event.key !== "Tab") return;
+    var items = $$("input, button, a", menu);
+    var first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && event.target === first || !event.shiftKey && event.target === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+  menu.addEventListener("click", function (event) {
+    if (event.target === menu || event.target.closest("[data-close], a")) menu.close();
+  });
+  menu.addEventListener("submit", function () { menu.close(); });
+  menu.addEventListener("close", function () {
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.focus({ preventScroll: true });
+  });
+  window.matchMedia("(max-width:1024px)").addEventListener("change", function () {
+    if (menu.open) menu.close();
+  });
+
   var cards = $$("[data-poema-card]");
   if (cards.length) {
     var state = { path: "todos", lang: "todos", query: "", shown: 18 };
     var pathButtons = $$("[data-path-filter]");
     var langButtons = $$("[data-lang-filter]");
     var search = $("#search");
+    var params = new URLSearchParams(location.search);
+    if (search) {
+      state.query = params.get("q") || "";
+      search.value = state.query;
+      if (pathButtons.some(function (button) { return button.dataset.pathFilter === params.get("caminho"); })) {
+        state.path = params.get("caminho");
+      }
+    }
     var resultLine = $("#result-line");
     var empty = $("#empty");
     var showMoreWrap = $("#show-more-wrap");
     var showMore = $("#show-more");
 
     function pathLabel() {
-      if (state.path === "todos") return "todas as leituras";
+      if (state.path === "todos") return "";
       var button = $('.chip[data-path-filter="' + state.path + '"]');
-      return "o caminho “" + (button ? button.textContent.trim() : state.path) + "”";
+      return " no caminho “" + (button ? button.textContent.trim() : state.path) + "”";
     }
 
     function renderCards() {
@@ -114,28 +182,38 @@
       }
       if (resultLine) {
         resultLine.textContent = matching.length
-          + (matching.length === 1 ? " leitura em " : " leituras em ")
+          + (matching.length === 1 ? " leitura" : " leituras")
           + pathLabel()
           + (state.query.trim() ? ", para “" + state.query.trim() + "”" : "")
           + ".";
       }
     }
 
+    // Retire o filtro de entrada da URL quando o leitor mudar a seleção.
+    function clearEntryFilter() {
+      if (!params.has("q") && !params.has("caminho")) return;
+      var url = new URL(location.href);
+      url.searchParams.delete("q");
+      url.searchParams.delete("caminho");
+      history.replaceState(history.state, "", url);
+    }
     pathButtons.forEach(function (button) {
       button.addEventListener("click", function () {
+        clearEntryFilter();
         var path = button.getAttribute("data-path-filter");
         var isPathCard = button.hasAttribute("data-scroll-leituras");
         state.path = isPathCard && state.path === path && path !== "todos" ? "todos" : path;
         state.shown = 18;
         renderCards();
         if (isPathCard) {
-          var leituras = $("#leituras");
-          if (leituras) leituras.scrollIntoView({ behavior: "smooth", block: "start" });
+          var leituras = $("#filtros");
+          if (leituras) leituras.scrollIntoView({ block: "start" });
         }
       });
     });
     langButtons.forEach(function (button) {
       button.addEventListener("click", function () {
+        clearEntryFilter();
         state.lang = button.getAttribute("data-lang-filter");
         state.shown = 18;
         renderCards();
@@ -143,6 +221,7 @@
     });
     if (search) {
       search.addEventListener("input", function () {
+        clearEntryFilter();
         state.query = search.value;
         state.shown = 18;
         renderCards();
@@ -390,10 +469,12 @@
       poemSize = Math.min(1.6, Math.max(1.02, poemSize + delta));
       if (poemText) poemText.style.setProperty("--poem-size", poemSize + "rem");
     }
-    var fontMinus = $("[data-font-minus]");
-    var fontPlus = $("[data-font-plus]");
-    if (fontMinus) fontMinus.addEventListener("click", function () { setPoemSize(-0.08); });
-    if (fontPlus) fontPlus.addEventListener("click", function () { setPoemSize(0.08); });
+    $$("[data-font-minus]").forEach(function (button) {
+      button.addEventListener("click", function () { setPoemSize(-0.08); });
+    });
+    $$("[data-font-plus]").forEach(function (button) {
+      button.addEventListener("click", function () { setPoemSize(0.08); });
+    });
 
     var copyPoemButton = $("[data-copy-poema]");
     if (copyPoemButton && poemText) {

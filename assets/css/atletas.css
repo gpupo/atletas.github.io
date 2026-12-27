@@ -149,7 +149,7 @@ button, [role="button"], select, summary, input:not([type="checkbox"],[type="rad
   .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap); }
   .card{ background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; gap:8px; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
   .card:hover{ transform:translateY(-2px); border-color:var(--accent2); }
-  .card-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .card-top{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px; }
   .card .num{ font-family:var(--font-display); font-size:1.05rem; color:var(--accent-text); font-weight:700; }
   .badge{ font-size:.68rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; padding:4px 10px; border-radius:var(--btn-radius); background:var(--accent2-soft); color:var(--accent2); white-space:nowrap; }
   .badge.trecho{ background:var(--accent-soft); color:var(--accent-text); }
@@ -245,7 +245,7 @@ button, [role="button"], select, summary, input:not([type="checkbox"],[type="rad
   .bilingual-row:last-child{ margin-bottom:0; }
   .bilingual-row .tr{ color:var(--ink-soft); border-left:1px solid var(--line); padding-left:22px; }
   .bilingual-row .col-label{ display:none; }
-  @media (max-width:640px){
+  @media (max-width:1024px){
     .bilingual-head{ display:none; }
     .bilingual-row{ grid-template-columns:1fr; gap:10px; margin-bottom:1.5em; }
     .bilingual-row .tr{ border-left:0; border-top:1px dashed var(--line); padding:12px 0 0; }
@@ -351,7 +351,7 @@ button, [role="button"], select, summary, input:not([type="checkbox"],[type="rad
   @media (max-width:980px){ .prompt-grid{ grid-template-columns:1fr; } .agent-files{ grid-template-columns:1fr; } .jekyll-grid{ grid-template-columns:1fr; } }
   @media (max-width:640px){ .moment-grid, .two-col{ grid-template-columns:1fr; } .prompt-card{ border-radius:48px 48px 20px 20px; padding:24px 18px; } }
 
-  @media (max-width: 980px){
+  @media (max-width: 1024px){
     .paths{ grid-template-columns:repeat(2,1fr); }
     .grid{ grid-template-columns:repeat(2,1fr); }
     .hero-grid{ grid-template-columns:1fr; }
@@ -401,3 +401,79 @@ button, [role="button"], select, summary, input:not([type="checkbox"],[type="rad
   body{ background:#fff; }
   .reader{ box-shadow:none; outline:none; }
 }
+
+/* MOC de imagens */
+.image-catalog { overflow-wrap: anywhere; }
+.image-catalog h2 {
+  font: italic 600 clamp(1.8rem, 4vw, 2.6rem)/1.12 var(--font-display);
+  margin: 0 0 var(--gap);
+}
+.image-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 384px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-lg);
+  padding: var(--gap-lg) 0;
+  border-block-start: 1px solid var(--line);
+}
+.image-entry, #por-pagina { scroll-margin-top: 12rem; }
+.image-entry img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: scale-down;
+  object-position: left center;
+}
+.image-entry p { margin: 8px 0; }
+.image-credit { color: var(--ink-soft); font-size: .94rem; }
+.image-catalog .search:focus-within { outline: 2px solid var(--accent2); }
+@media (max-width: 48rem) {
+  .image-entry { grid-template-columns: 1fr; }
+  .image-entry img { object-position: center; }
+}
+
+.skip{ position:fixed; top:0; left:1rem; z-index:50; transform:translateY(-110%); padding:12px; background:var(--card); }
+.skip:focus{ transform:none; }
+.foot nav{ flex:1 0 100%; display:flex; flex-wrap:wrap; column-gap:22px; }
+.foot nav a, .hero-credit a{ display:inline-flex; align-items:center; min-height:44px; }
+.card .num{ white-space:nowrap; font-size:clamp(1rem,5vw,1.2rem); }
+.card{ position:relative; }
+.card h3 a::after{ content:""; position:absolute; inset:0; }
+.read-btn{ position:relative; }
+.menu-toggle, .reader-tools{ display:none; }
+html:has(#menu[open]){ overflow:hidden; }
+#menu{ margin:0 0 0 auto; padding:0; border:0; background:var(--bg); color:var(--ink);
+  width:min(30rem,94vw); max-width:none; height:100%; max-height:100%; overscroll-behavior:contain; }
+#menu::backdrop{ background:rgb(20 26 12 / 52%); }
+.menu-panel{ padding:0 16px max(24px,env(safe-area-inset-bottom)); }
+.menu-panel form{ position:sticky; top:0; display:flex; gap:8px; padding:12px 0; background:var(--bg); }
+.menu-panel input{ min-width:0; flex:1; font:inherit; font-size:16px; border:1px solid var(--line);
+  border-radius:var(--btn-radius); padding:0 14px; background:var(--card); color:var(--ink); }
+.menu-panel nav{ border-top:1px solid var(--line); padding:10px 0; }
+.menu-panel strong{ display:block; padding:8px 12px; color:var(--accent-text); }
+.menu-panel a{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px;
+  padding:6px 12px; text-decoration:none; border-radius:var(--radius-sm); }
+.menu-panel a[aria-current], .menu-panel a:hover{ background:var(--accent-soft); color:var(--ink); }
+@media screen and (max-width:1024px){
+  html{ scroll-padding-top:58px; }
+  .masthead-in{ flex-wrap:nowrap; justify-content:space-between; height:56px; padding-block:0; }
+  .masthead nav, .masthead .lanes, .reader-actions .font-ctl{ display:none; }
+  .brand svg{ height:min(39px,10vw); }
+  .menu-toggle{ display:inline-flex; min-height:44px; padding:6px 14px; }
+  .chips{ flex-wrap:nowrap; max-width:100%; overflow-x:auto; padding:4px 22px 4px 3px;
+    mask-image:linear-gradient(to left,transparent,#000 20px); }
+  .chip{ flex:none; }
+  .search, .search input, .field{ min-width:0; }
+  .result-line, .reader-tools{ position:sticky; top:57px; z-index:5; background:var(--bg); padding:6px 0; }
+  .reader-tools{ display:flex; background:var(--card); justify-content:flex-end; }
+  .poem-page, .result-line{ overflow-wrap:anywhere; }
+  .icon-btn{ flex:none; }
+  .poem-page :is(.reader-actions,.lang-pills,.prompt-actions){ display:grid; grid-template-columns:minmax(0,1fr); }
+  .poem-page .btn{ justify-content:center; text-align:center; min-height:44px; }
+}
+@media (min-width:1025px) and (max-width:1150px){
+  .masthead nav a{ padding-inline:6px; letter-spacing:.12em; }
+}
+.pair .kicker a{ color:inherit; }
+.pair > .btn{ background:var(--panel-ink); color:var(--panel); border-color:var(--panel-accent); }
