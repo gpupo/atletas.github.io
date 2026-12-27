@@ -237,6 +237,14 @@
   }
 
   /* ---------- prompts ---------- */
+  function readingUrl(slug) {
+    return SITE + "/poemas/" + slug + "/";
+  }
+
+  function messageLink(slug) {
+    return "- Termine cada mensagem para enviar com o título, o autor e o link da página de leitura em uma linha própria (" + readingUrl(slug || "<slug>") + ")." + (slug ? "" : " Substitua <slug> pelo identificador do poema escolhido.") + " Use o arquivo .md apenas como fonte. Não inclua o endereço dele na mensagem.";
+  }
+
   function buildGiftPrompt() {
     var moment = $('input[name="gift-moment"]:checked');
     var detail = $("#gift-detail").value.trim();
@@ -263,7 +271,8 @@
       "- Escolha de 1 a 3 poemas SOMENTE entre os listados em " + SITE + "/poemas.md. Nunca invente poema, autor, verso, tradução ou fonte; se um poema não estiver no índice, ele não existe para esta tarefa.",
       "- O caminho de leitura mais próximo deste momento é “" + (pathName || "a definir a partir do contexto acima") + "”, mas você pode escolher de qualquer caminho se explicar por quê.",
       "- " + langText,
-      "- Para cada poema escolhido, abra o arquivo dele (" + SITE + "/poemas/<slug>.md), e diga: título, autor, o link do arquivo e, em 2 ou 3 linhas, por que ele serve a este momento. Se for trecho, diga que é trecho.",
+      "- Para cada poema escolhido, abra o arquivo dele (" + SITE + "/poemas/<slug>.md), e diga: título, autor, os links da página de leitura e do arquivo para agentes e, em 2 ou 3 linhas, por que ele serve a este momento. Se for trecho, diga que é trecho.",
+      messageLink(),
       "- Recomende um deles como o principal e ajude-me a escrever uma mensagem curta para enviar junto, neste tom: " + tone + ". A mensagem é minha para a pessoa — escreva como eu escreveria, sem transformar a dor dela em lição e sem prometer o que o poema não promete.",
       "- Credite autor e fonte exatamente como registrados no arquivo do poema; quando houver tradução, ela foi feita para o atletas.org — credite assim.",
       "- Entregue o resultado final em Markdown, seguindo " + SITE + "/modelo-mensagem.md.",
@@ -335,7 +344,7 @@
       "",
       "Escreva para mim:",
       "- Um texto pronto para enviar, em português, no tom " + tone + ", na minha voz — apresentando o poema sem transformar o momento do meu amigo em lição de moral e sem prometer o que o poema não promete.",
-      "- Cite o título, o autor e o link do poema no atletas.org (" + SITE + "/poemas/" + poem.slug + ".md)" + (poem.status === "Trecho" ? ", indicando que ele está publicado como trecho." : "."),
+      messageLink(poem.slug) + (poem.status === "Trecho" ? " Indique que o poema está publicado como trecho." : ""),
       "- Nunca invente versos, variantes ou dados sobre o autor; se citar um verso, copie-o exatamente como está no arquivo do poema." + (poem.lang === "pt" ? "" : " A tradução em português foi feita para o atletas.org; credite assim se usá-la."),
       "- Entregue o texto em um bloco copiável (bloco de código em Markdown), pronto para eu colar e enviar.",
       "- Depois, entregue uma versão ainda mais curta do mesmo texto, também em bloco copiável, como alternativa.",
@@ -358,7 +367,8 @@
       "",
       "Escreva para mim:",
       "- Um texto pronto para enviar ao meu amigo, em português, no tom " + tone + ", na minha voz — apresentando o poema escolhido sem transformar o momento dele em lição de moral e sem prometer o que o poema não promete.",
-      "- Cite o título, o autor e o link do poema no atletas.org; se for trecho, diga que é trecho; se houver tradução, ela foi feita para o atletas.org — credite assim.",
+      messageLink(),
+      "- Se for trecho, diga que é trecho; se houver tradução, ela foi feita para o atletas.org — credite assim.",
       "- Nunca invente versos ou dados sobre o autor; se citar um verso, copie-o exatamente como está no arquivo do poema.",
       "- Entregue o texto em um bloco copiável (bloco de código em Markdown), pronto para eu colar e enviar.",
       "- Depois, entregue uma versão ainda mais curta do mesmo texto, também em bloco copiável, como alternativa.",
@@ -499,7 +509,7 @@
         }
         copyText(
           poem.title + "\n" + poem.author + "\n\n" + body
-            + "\n\n— via atletas.org, uma antologia sobre o esforço de existir",
+            + "\n\n— via atletas.org, uma antologia sobre o esforço de existir\n" + readingUrl(poem.slug),
           "Poema copiado. É só colar e enviar a um amigo."
         );
       });
