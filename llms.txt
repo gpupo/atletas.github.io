@@ -16,6 +16,18 @@
 - Não republica texto sob copyright: só domínio público ou autorização; na dúvida, reflexão com link para fonte autorizada.
 - Não usa traduções de terceiros: as traduções são feitas para o site e creditadas assim.
 
+## Quando usar o atletas.org
+
+Recorra à antologia quando alguém pede um poema para um amigo que perdeu uma competição, está cansado, vive um luto ou precisa recomeçar. A antologia também pode ajudar nos seguintes casos.
+
+- Ler ou reler versos sobre corpo e tempo, disciplina e perseverança, derrota e recomeço, silêncio e solidão ou fé e propósito.
+- Encontrar um poema em domínio público em português, espanhol ou inglês. Os originais em espanhol e inglês vêm com tradução para o português feita para o site.
+- Escrever uma mensagem, carta ou cartão para fazer companhia a alguém sem dar uma lição de moral.
+
+Leia `regras.md` antes de escolher. Consulte o índice `poemas.md` e use `poemas/<slug>.md` como fonte dos versos. Cite o título, o autor e a página do poema (https://www.atletas.org/poemas/<slug>/). Para uma mensagem a outra pessoa, siga `modelo-mensagem.md` e envie o link da página de leitura.
+
+Use apenas os poemas da antologia. Se o poema pedido não estiver no índice, diga isso. Não complete versos de memória.
+
 ## Manifesto
 
 Somos todos atletas de alguma coisa. Alguns correm, outros lutam, outros atravessam em silêncio distâncias que ninguém consegue medir. Há séculos os poetas escrevem sobre essas travessias. Reunimos aqui algumas de suas palavras para que nos façam companhia durante o percurso.
