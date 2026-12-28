@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="https://www.atletas.org/games/dev/hello-world/">
+  <link rel="icon" href="/assets/favicon.svg">
+  <meta name="description" content="Complete um verso e descubra como funciona o exemplo em Phaser do kit de jogos educativos do atletas.org.">
+  <title>Olá, mundo! · Laboratório do atletas.org</title>
+  <link rel="stylesheet" href="https://www.atletas.org/games/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="jogo.css">
+  <script defer src="https://www.atletas.org/games/assets/js/phaser-3.60.0.min.js"></script>
+  <script defer src="viajante.js"></script>
+  <script defer src="jogo.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <span>atletas.org</span>
+    <button id="som" aria-pressed="true" aria-label="Som">♪ Som ligado</button>
+  </header>
+  <div id="palco" aria-hidden="true"></div>
+  <p class="selo">HELLO WORLD</p>
+  <h1>Olá, mundo!</h1>
+  <p id="aviso" role="status">Carregando o jogo…</p>
+  <noscript>Ative o JavaScript para jogar.</noscript>
+  <section id="rodada" hidden aria-label="Complete o verso">
+    <p id="tarefa">Qual palavra completa o verso?</p>
+    <blockquote id="verso" aria-live="polite"></blockquote>
+    <div id="escolhas" role="group" aria-label="Opções"></div>
+    <p id="pista" role="status"></p>
+    <section id="fim" hidden aria-label="Resultado">
+      <p id="credito"></p>
+      <a id="ler" target="_blank" rel="noopener">Ler na antologia ↗</a>
+      <div class="acoes">
+        <button id="copiar" class="principal">Copiar para enviar</button>
+        <button id="repetir">Outro verso</button>
+      </div>
+      <details>
+        <summary>Pedir um texto para um amigo</summary>
+        <p>O pedido inclui o verso e a fonte. Você decide quando enviar.</p>
+        <div class="acoes">
+          <a id="gpt" target="_blank" rel="noopener">ChatGPT ↗</a>
+          <a id="claude" target="_blank" rel="noopener">Claude ↗</a>
+          <button id="prompt">Copiar pedido</button>
+        </div>
+      </details>
+      <p id="retorno" role="status"></p>
+      <textarea hidden readonly aria-label="Texto para copiar manualmente" rows="5"></textarea>
+    </section>
+  </section>
+  <footer><a href="../">← Voltar ao kit</a><a href="/games/">Casa de Jogos</a></footer>
+</main>
+</body>
+</html>

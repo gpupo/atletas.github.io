@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.atletas.org/</loc></url>
   <url><loc>https://www.atletas.org/games/</loc></url>
+  <url><loc>https://www.atletas.org/games/dev/</loc></url>
+  <url><loc>https://www.atletas.org/games/dev/hello-world/</loc></url>
   
   <url><loc>https://www.atletas.org/games/a-travessia/</loc></url>
   <url><loc>https://www.atletas.org/games/bloco-a-bloco/</loc></url>

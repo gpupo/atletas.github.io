@@ -1,0 +1,31 @@
+:root{--tinta:#1f3d2e;--ouro:#846422;--linha:#b39959;--papel:#fbf6e7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(8px,3vw,28px);background:radial-gradient(ellipse,#375d43,#112f23);color:var(--tinta);text-align:center;font:20px/1.25 "EB Garamond",Georgia,serif}
+main{width:min(100%,570px);min-width:0;padding:16px clamp(19px,5vw,40px) 10px;border:2px solid var(--linha);outline:1px solid var(--linha);outline-offset:-9px;border-radius:32px;background:radial-gradient(ellipse at top,var(--papel) 45%,#efe4c9);box-shadow:0 18px 50px #0c231aa6}
+header,footer,.acoes,#escolhas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+header span{font:italic 700 25px "Cormorant Garamond",Georgia,serif}
+button,a,summary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:inherit;font:inherit;cursor:pointer;text-underline-offset:.2em}
+button{padding:6px 13px;border:1px solid var(--tinta);border-radius:30px;background:transparent}
+button:hover,.principal{color:var(--papel);background:var(--tinta)}
+button:disabled{opacity:.56;text-decoration:line-through;cursor:default}
+:focus-visible{outline:3px solid #a25910;outline-offset:3px}
+#som{font-size:17px;border-color:var(--linha)}
+#palco{width:100%;aspect-ratio:3/1;max-width:450px;margin:auto}
+canvas{display:block}
+.selo{display:flex;align-items:center;justify-content:center;gap:14px;margin:5px auto;color:var(--ouro);font:10px/1.6 "Press Start 2P",monospace;letter-spacing:1px}
+.selo:before,.selo:after{content:"";width:14%;height:1px;background:var(--linha)}
+h1{font:italic 700 clamp(43px,10vw,64px)/1 "Cormorant Garamond",Georgia,serif;margin:10px 0}
+p{margin:10px 0}
+blockquote{margin:22px 0;white-space:pre-line;font:600 clamp(24px,5.6vw,32px)/1.2 "Cormorant Garamond",Georgia,serif;text-wrap:balance}
+mark{border-bottom:2px solid var(--linha);background:transparent;color:var(--ouro);font-style:italic}
+#escolhas button{flex:1 0 26%;min-height:58px;font-size:23px;border-radius:15px}
+#escolhas small{display:block;font:12px monospace;margin-right:6px;opacity:.8}
+#pista{min-height:2.5em;display:grid;place-items:center;color:var(--ouro)}
+#credito{margin:0}
+.acoes{justify-content:center;margin:10px 0}
+summary{display:list-item;padding:10px 0;text-decoration:underline}
+textarea{width:100%;font:inherit}
+footer{border-top:1px solid var(--linha);font-size:17px;margin-top:13px}
+footer a{text-decoration:none}
+@media(max-width:450px){#escolhas small{display:none}#escolhas button{padding-inline:7px;font-size:20px}.acoes button{width:100%}}

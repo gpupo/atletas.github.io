@@ -1,0 +1,277 @@
+[
+  {
+    "slug": "mar-portugues",
+    "titulo": "Mar Português",
+    "autor": "Fernando Pessoa",
+    "obra": "Mensagem (1934), segunda parte, poema X",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Ó mar salgado, quanto do teu sal",
+      "São lágrimas de Portugal!",
+      "Por te cruzarmos, quantas mães choraram,",
+      "Quantos filhos em vão rezaram!"
+    ],
+    "caminhos": [
+      "Disciplina e perseverança",
+      "Fé e propósito"
+    ],
+    "pergunta": "Quem mais pagou o preço da conquista?",
+    "fonte": "Fonte: Arquivo Pessoa (Mensagem, Lisboa: Parceria António Maria Pereira, 1934). Domínio público.",
+    "fonte_url": "http://arquivopessoa.net/typographia/textos/arquivopessoa-2405.pdf",
+    "pagina": "https://www.atletas.org/poemas/mar-portugues/",
+    "markdown": "https://www.atletas.org/poemas/mar-portugues.md"
+  },
+  {
+    "slug": "mudam-se-os-tempos",
+    "titulo": "Mudam-se os tempos, mudam-se as vontades",
+    "autor": "Luís de Camões",
+    "obra": "Soneto. Grafia atualizada",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Mudam-se os tempos, mudam-se as vontades,",
+      "Muda-se o ser, muda-se a confiança;",
+      "Todo o mundo é composto de mudança,",
+      "Tomando sempre novas qualidades."
+    ],
+    "caminhos": [
+      "Corpo e tempo",
+      "Derrota e recomeço"
+    ],
+    "pergunta": "O que em mim também mudou, sem eu perceber?",
+    "fonte": "Fonte: Wikisource em português. Domínio público; grafia atualizada.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Mudam-se_os_tempos,_mudam-se_as_vontades",
+    "pagina": "https://www.atletas.org/poemas/mudam-se-os-tempos/",
+    "markdown": "https://www.atletas.org/poemas/mudam-se-os-tempos.md"
+  },
+  {
+    "slug": "cancao-do-exilio",
+    "titulo": "Canção do exílio",
+    "autor": "Gonçalves Dias",
+    "obra": "Primeiros cantos (1846). Trecho",
+    "idioma": "pt",
+    "publicacao": "Trecho",
+    "versos": [
+      "Minha terra tem palmeiras,",
+      "Onde canta o Sabiá;",
+      "As aves, que aqui gorjeiam,",
+      "Não gorjeiam como lá."
+    ],
+    "caminhos": [
+      "Silêncio e solidão",
+      "Corpo e tempo"
+    ],
+    "pergunta": "De que lugar, ou de que tempo, eu sinto saudade?",
+    "fonte": "Fonte: Wikisource em português. Domínio público. Aqui, as estrofes inicial e final.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Can%C3%A7%C3%A3o_do_ex%C3%ADlio",
+    "pagina": "https://www.atletas.org/poemas/cancao-do-exilio/",
+    "markdown": "https://www.atletas.org/poemas/cancao-do-exilio.md"
+  },
+  {
+    "slug": "ismalia",
+    "titulo": "Ismália",
+    "autor": "Alphonsus de Guimaraens",
+    "obra": "Câmara ardente (1899). Trecho",
+    "idioma": "pt",
+    "publicacao": "Trecho",
+    "versos": [
+      "Quando Ismália enlouqueceu,",
+      "Pôs-se na torre a sonhar...",
+      "Viu uma lua no céu,",
+      "Viu outra lua no mar."
+    ],
+    "caminhos": [
+      "Silêncio e solidão",
+      "Fé e propósito"
+    ],
+    "pergunta": "Entre o céu e o mar, onde eu me perdi?",
+    "fonte": "Fonte: Wikisource em português. Domínio público. Aqui, as duas primeiras estrofes.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Ism%C3%A1lia",
+    "pagina": "https://www.atletas.org/poemas/ismalia/",
+    "markdown": "https://www.atletas.org/poemas/ismalia.md"
+  },
+  {
+    "slug": "autopsicografia",
+    "titulo": "Autopsicografia",
+    "autor": "Fernando Pessoa",
+    "obra": "Escrito em 1931. Grafia atualizada",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "O poeta é um fingidor.",
+      "Finge tão completamente",
+      "Que chega a fingir que é dor",
+      "A dor que deveras sente."
+    ],
+    "caminhos": [
+      "Silêncio e solidão",
+      "Corpo e tempo"
+    ],
+    "pergunta": "O que acontece com a dor quando ela vira poema?",
+    "fonte": "Fernando Pessoa (1888–1935). Domínio público; grafia atualizada nesta transcrição.",
+    "fonte_url": "",
+    "pagina": "https://www.atletas.org/poemas/autopsicografia/",
+    "markdown": "https://www.atletas.org/poemas/autopsicografia.md"
+  },
+  {
+    "slug": "para-ser-grande",
+    "titulo": "Para ser grande, sê inteiro",
+    "autor": "Ricardo Reis",
+    "obra": "Odes (1914)",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Para ser grande, sê inteiro: nada",
+      "Teu exagera ou exclui.",
+      "Sê todo em cada coisa. Põe quanto és",
+      "No mínimo que fazes."
+    ],
+    "caminhos": [
+      "Disciplina e perseverança",
+      "Fé e propósito"
+    ],
+    "pergunta": "O que eu faço pela metade que poderia fazer inteiro?",
+    "fonte": "Fonte: Arquivo Pessoa. Domínio público.",
+    "fonte_url": "http://arquivopessoa.net/textos/1565",
+    "pagina": "https://www.atletas.org/poemas/para-ser-grande/",
+    "markdown": "https://www.atletas.org/poemas/para-ser-grande.md"
+  },
+  {
+    "slug": "amor-e-fogo",
+    "titulo": "Amor é fogo que arde sem se ver",
+    "autor": "Luís de Camões",
+    "obra": "Soneto. Grafia atualizada",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Amor é fogo que arde sem se ver,",
+      "É ferida que dói, e não se sente,",
+      "É um contentamento descontente,",
+      "É dor que desatina sem doer."
+    ],
+    "caminhos": [
+      "Corpo e tempo",
+      "Silêncio e solidão"
+    ],
+    "pergunta": "Como pode doer tanto o que não se vê?",
+    "fonte": "Fonte: Wikisource em português. Domínio público; grafia atualizada.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Amor_%C3%A9_um_fogo_que_arde_sem_se_ver",
+    "pagina": "https://www.atletas.org/poemas/amor-e-fogo/",
+    "markdown": "https://www.atletas.org/poemas/amor-e-fogo.md"
+  },
+  {
+    "slug": "olhar-girassol",
+    "titulo": "O meu olhar é nítido como um girassol",
+    "autor": "Alberto Caeiro",
+    "obra": "O Guardador de Rebanhos, II (1914)",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "O meu olhar é nítido como um girassol.",
+      "Tenho o costume de andar pelas estradas",
+      "Olhando para a direita e para a esquerda,",
+      "E de vez em quando olhando para trás..."
+    ],
+    "caminhos": [
+      "Silêncio e solidão",
+      "Corpo e tempo"
+    ],
+    "pergunta": "Consigo olhar sem querer explicar tudo?",
+    "fonte": "Fonte: Arquivo Pessoa. Domínio público.",
+    "fonte_url": "http://arquivopessoa.net/textos/1484",
+    "pagina": "https://www.atletas.org/poemas/olhar-girassol/",
+    "markdown": "https://www.atletas.org/poemas/olhar-girassol.md"
+  },
+  {
+    "slug": "caeiro",
+    "titulo": "O Guardador de Rebanhos — IX",
+    "autor": "Alberto Caeiro",
+    "obra": "Heterônimo de Fernando Pessoa; 1ª publicação em Athena, nº 4 (1925)",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Sou um guardador de rebanhos.",
+      "O rebanho é os meus pensamentos",
+      "E os meus pensamentos são todos sensações."
+    ],
+    "caminhos": [
+      "Silêncio e solidão",
+      "Corpo e tempo"
+    ],
+    "pergunta": "Consigo caminhar sem medir a distância?",
+    "fonte": "Fonte: Arquivo Pessoa (Poemas de Alberto Caeiro, Lisboa: Ática, 1946). Domínio público.",
+    "fonte_url": "http://arquivopessoa.net/typographia/textos/arquivopessoa-1488.pdf",
+    "pagina": "https://www.atletas.org/poemas/caeiro/",
+    "markdown": "https://www.atletas.org/poemas/caeiro.md"
+  },
+  {
+    "slug": "horizonte",
+    "titulo": "Horizonte",
+    "autor": "Fernando Pessoa",
+    "obra": "Mensagem (1934), primeira parte",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Ó mar anterior a nós, teus medos",
+      "Tinham coral e praias e arvoredos.",
+      "Desvendadas a noite e a cerração,",
+      "Abriu-se em flor o Longe, e o Sul sideral"
+    ],
+    "caminhos": [
+      "Disciplina e perseverança",
+      "Fé e propósito"
+    ],
+    "pergunta": "O que é a minha parte feita — e o que deixo por fazer?",
+    "fonte": "Fonte: Arquivo Pessoa (Mensagem, 1934). Domínio público.",
+    "fonte_url": "http://arquivopessoa.net/textos/2400",
+    "pagina": "https://www.atletas.org/poemas/horizonte/",
+    "markdown": "https://www.atletas.org/poemas/horizonte.md"
+  },
+  {
+    "slug": "ser-poeta",
+    "titulo": "Ser poeta",
+    "autor": "Florbela Espanca",
+    "obra": "Charneca em flor (1931, póstumo)",
+    "idioma": "pt",
+    "publicacao": "Texto integral",
+    "versos": [
+      "Ser poeta é ser mais alto, é ser maior",
+      "Do que os homens! Morder como quem beija!",
+      "É ser mendigo e dar como quem seja",
+      "Rei do Reino de Aquém e de Além Dor!"
+    ],
+    "caminhos": [
+      "Disciplina e perseverança",
+      "Silêncio e solidão"
+    ],
+    "pergunta": "O que eu faço com o que me sobra por dentro?",
+    "fonte": "Fonte: Wikisource em português. Domínio público.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Ser_poeta",
+    "pagina": "https://www.atletas.org/poemas/ser-poeta/",
+    "markdown": "https://www.atletas.org/poemas/ser-poeta.md"
+  },
+  {
+    "slug": "meus-oito-anos",
+    "titulo": "Meus oito anos",
+    "autor": "Casimiro de Abreu",
+    "obra": "As primaveras (1859). Trecho",
+    "idioma": "pt",
+    "publicacao": "Trecho",
+    "versos": [
+      "Oh! que saudades que tenho",
+      "Da aurora da minha vida,",
+      "Da minha infância querida",
+      "Que os anos não trazem mais!"
+    ],
+    "caminhos": [
+      "Corpo e tempo",
+      "Silêncio e solidão"
+    ],
+    "pergunta": "Que idade eu tinha quando o mundo era maior?",
+    "fonte": "Fonte: Wikisource em português. Domínio público. Aqui, as primeiras estrofes.",
+    "fonte_url": "https://pt.wikisource.org/wiki/Meus_oito_anos",
+    "pagina": "https://www.atletas.org/poemas/meus-oito-anos/",
+    "markdown": "https://www.atletas.org/poemas/meus-oito-anos.md"
+  }
+]
