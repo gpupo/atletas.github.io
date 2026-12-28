@@ -2,8 +2,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://www.atletas.org/games/dev/">
 <link rel="icon" href="/assets/favicon.svg">
-<meta name="description" content="Crie jogos educativos com poesia, Phaser e Codex CLI. Baixe o kit do atletas.org, jogue o exemplo e consulte as quatro propostas.">
-<title>Quatro jogos para o atletas.org • Kit de desenvolvimento</title>
+<meta name="description" content="Crie jogos educativos com poesia, Phaser e Codex CLI. Baixe o kit do atletas.org, jogue o exemplo e conheça as dez entregas.">
+<title>Dez jogos para o atletas.org • Kit de desenvolvimento</title>
 <link rel="stylesheet" href="https://www.atletas.org/games/assets/fonts/fonts.css">
 <style>
 *{box-sizing:border-box}
@@ -44,7 +44,7 @@ header .voltar{padding:10px 0;color:#f1d78c;background:none;font-family:inherit;
 header .voltar:hover,header .voltar:focus-visible{text-decoration:underline}
 @media(max-height:730px){nav{position:static}}
 </style></head><body>
-<header><div><span><a class="voltar" href="/games/">← Casa de Jogos</a>   /   Kit de desenvolvimento   •   28.12.2026</span><h1 id="quatro-jogos-para-o-atletasorg">Quatro jogos para o atletas.org</h1><p>“Somos todos atletas de alguma coisa.” A antologia reúne poemas sobre o esforço de existir. A missão desta série é fazer o leitor notar algo em um verso enquanto joga e, no fim, dar a ele um bom motivo para enviar o poema a alguém.</p><div class="acoes">
+<header><div><span><a class="voltar" href="/games/">← Casa de Jogos</a>   /   Kit de desenvolvimento   •   28.12.2026</span><h1 id="dez-jogos-para-o-atletasorg">Dez jogos para o atletas.org</h1><p>“Somos todos atletas de alguma coisa.” A antologia reúne poemas sobre o esforço de existir. A missão desta série é fazer o leitor notar algo em um verso enquanto joga e, no fim, dar a ele um bom motivo para enviar o poema a alguém.</p><div class="acoes">
 <a href="kit-game-dev-atletas-codex.zip" download>Baixar kit para Codex CLI · ZIP</a>
 <a class="secundario" href="hello-world/">Jogar o Hello World →</a>
 </div></div></header>
@@ -54,18 +54,45 @@ header .voltar:hover,header .voltar:focus-visible{text-decoration:underline}
 
 <p>Extraia o pacote em uma pasta de trabalho própria. Abra o terminal na pasta que contém <code>AGENTS.md</code>, <code>README.md</code> e <code>tarefas/</code>. O <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> deve estar instalado e autenticado. Para conferir as instruções que o Codex lê ao começar, consulte o <a href="https://developers.openai.com/codex/guides/agents-md/">guia de AGENTS.md</a>.</p>
 
-<p><strong>Primeiro comando.</strong> O diagnóstico prepara o ambiente de testes, verifica os versos e joga o exemplo. Não inicia a produção dos quatro jogos.</p>
+<p><strong>Primeiro comando.</strong> O diagnóstico prepara o ambiente de testes, verifica os versos e joga o exemplo. Os jogos permanecem intactos durante o diagnóstico.</p>
 
 <pre><code class="language-bash">codex "Leia AGENTS.md e execute tarefas/00-diagnostico.md"
 </code></pre>
 
-<p><strong>Desenvolvimento.</strong> Escolha uma linha por sessão. Comece pela memória e revise a primeira entrega antes de seguir para a próxima. Cada instrução inclui uma partida automatizada específica da mecânica.</p>
+<p>O programa reúne dez entregas. O desenvolvedor melhora dois jogos publicados, cria quatro a partir das propostas deste guia e inventa outros quatro por conta própria. O Hello World é um exemplo técnico e fica fora da contagem.</p>
+
+<p><strong>Entregas 1 e 2 · Melhorar os jogos publicados</strong></p>
+
+<p>O ZIP contém cópias editáveis de A Travessia e Bloco a Bloco. Jogue a versão inicial antes de alterar o código. Compare antes e depois no celular e no tablet. Trabalhe em um jogo por sessão.</p>
+
+<pre><code class="language-bash">codex "Leia AGENTS.md e execute tarefas/melhorar-a-travessia.md"
+codex "Leia AGENTS.md e execute tarefas/melhorar-bloco-a-bloco.md"
+</code></pre>
+
+<p><strong>Entregas 3 a 6 · Quatro jogos com briefing</strong></p>
+
+<p>Use as propostas de memória, caça-palavras, sequência e quiz deste guia. Escolha uma linha por sessão.</p>
 
 <pre><code class="language-bash">codex "Leia AGENTS.md e execute tarefas/01-memoria-de-versos.md"
 codex "Leia AGENTS.md e execute tarefas/02-jardim-de-palavras.md"
 codex "Leia AGENTS.md e execute tarefas/03-oficina-de-estrofes.md"
 codex "Leia AGENTS.md e execute tarefas/04-qual-e-o-poema.md"
 </code></pre>
+
+<p><strong>Entregas 7 a 10 · Quatro jogos autorais</strong></p>
+
+<p>Agora é com você. Invente quatro jogos educativos diferentes entre si e dos seis anteriores. Escolha os nomes, as mecânicas e os poemas. Para cada criação, defina o que o jogador faz, o que descobre ao ler e o que leva da partida. Uma troca de tema ou de palavras numa mecânica já entregue não conta como um jogo novo.</p>
+
+<p>Preencha a ficha correspondente em <code>ideias/</code> ou conte a ideia ao Codex. Use o agente para implementar, testar e refinar sua criação. Cada comando abaixo inicia uma entrega independente.</p>
+
+<pre><code class="language-bash">codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 1 usando ideias/autoral-1.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 2 usando ideias/autoral-2.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 3 usando ideias/autoral-3.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 4 usando ideias/autoral-4.md"
+</code></pre>
+
+<p>Cada entrega inclui código-fonte, partida jogável, teste da mecânica e ficha de validação. Jogue pessoalmente antes de enviar à curadoria.</p>
+
 
 <p><strong>Revisão.</strong> Substitua o slug pelo jogo que vai revisar. Confira também uma partida com uma pessoa.</p>
 
@@ -97,7 +124,7 @@ npm --prefix qa test -- hello-world
 <ol>
   <li>Jogue <a href="https://www.atletas.org/games/a-travessia/">A Travessia</a> e <a href="https://www.atletas.org/games/bloco-a-bloco/">Bloco a Bloco</a>. Observe como a leitura nasce da ação e como o resultado pode ser compartilhado.</li>
   <li>No exemplo, escolha uma palavra diferente de “mundo”. Leia a pista e tente novamente. Acerte, copie o trecho e abra o pedido para um amigo. Experimente as teclas 1, 2 e 3.</li>
-  <li>Copie a pasta <code>hello-world/</code> para uma pasta com o nome curto do seu jogo. Mantenha o servidor na raiz do kit. Por exemplo, uma cópia chamada <code>memoria-de-versos/</code> abre em <code>http://127.0.0.1:8040/memoria-de-versos/</code>.</li>
+  <li>Somente para jogos novos, copie a pasta <code>hello-world/</code> para uma pasta com o nome curto do seu jogo. Mantenha o servidor na raiz do kit. Por exemplo, uma cópia chamada <code>memoria-de-versos/</code> abre em <code>http://127.0.0.1:8040/memoria-de-versos/</code>.</li>
   <li>Construa primeiro uma rodada completa, incluindo o resultado. Valide com uma pessoa que não conhece o poema. Depois amplie o repertório. Repita esse ciclo para cada jogo.</li>
 </ol>
 

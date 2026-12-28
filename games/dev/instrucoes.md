@@ -9,6 +9,12 @@ Trabalhe em português, a partir da raiz deste kit. O objetivo é que uma pessoa
 - Confira o estado dos arquivos antes de editar. Continue do código existente. Preserve modificações do desenvolvedor, as demais entregas, o exemplo e o verificador comum. Se a pasta do jogo ainda não existir, crie-a na raiz usando o slug definido na tarefa.
 - O pacote é independente do site. A curadoria integra o protótipo ao Jekyll depois da revisão. Sem publicação, push, credenciais, alteração do site ou envio de mensagens nesta etapa.
 
+## Dez entregas independentes
+
+- Duas melhorias em pastas já existentes, quatro jogos com briefing e quatro criações do desenvolvedor. O Hello World é apenas um exemplo. Execute uma entrega por sessão.
+- Para as melhorias, parta dos fontes do ZIP. Não substitua os jogos pelo exemplo. Para as quatro criações, use `tarefas/autoral.md` com o número e a ideia do desenvolvedor. Cada criação tem slug, pasta, teste e ficha próprios.
+- O desenvolvedor define a proposta autoral. Não escolha por ele. Não trate fichas vazias como ideias aprovadas. Respeite o cronograma combinado diretamente com a curadoria.
+
 ## Implementação
 
 - Entregue `<slug>/index.html` sem YAML, com CSS, JS e recursos próprios relativos à pasta. Funcione em HTTP local e em `/games/<slug>/`. Nada pode depender de arquivos de outra pasta do kit em tempo de execução.

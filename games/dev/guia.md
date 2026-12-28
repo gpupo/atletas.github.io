@@ -1,22 +1,33 @@
-# Quatro jogos para o atletas.org
+# Dez jogos para o atletas.org
 
 **Guia de desenvolvimento • 28 de dezembro de 2026**
 
 “Somos todos atletas de alguma coisa.” A antologia reúne poemas sobre o esforço de existir. A missão desta série é fazer o leitor notar algo em um verso enquanto joga e, no fim, dar a ele um bom motivo para enviar o poema a alguém.
 
-O pacote traz quatro propostas independentes, um pequeno jogo de demonstração e textos para prototipar. O Hello World é o exemplo técnico e fica fora da contagem dos quatro jogos.
+O programa reúne dez entregas. O desenvolvedor melhora dois jogos publicados, cria quatro a partir das propostas deste guia e inventa outros quatro por conta própria. O Hello World é um exemplo técnico e fica fora da contagem.
 
 ## Desenvolvimento com Codex CLI
 
 Extraia o pacote em uma pasta de trabalho própria. Abra o terminal na pasta que contém `AGENTS.md`, `README.md` e `tarefas/`. O [Codex CLI](https://developers.openai.com/codex/cli/) deve estar instalado e autenticado. Para conferir as instruções que o Codex lê ao começar, consulte o [guia de AGENTS.md](https://developers.openai.com/codex/guides/agents-md/).
 
-**Primeiro comando.** O diagnóstico prepara o ambiente de testes, verifica os versos e joga o exemplo. Não inicia a produção dos quatro jogos.
+**Primeiro comando.** O diagnóstico prepara o ambiente de testes, verifica os versos e joga o exemplo. Os jogos permanecem intactos durante o diagnóstico.
 
 ~~~bash
 codex "Leia AGENTS.md e execute tarefas/00-diagnostico.md"
 ~~~
 
-**Desenvolvimento.** Escolha uma linha por sessão. Comece pela memória e revise a primeira entrega antes de seguir para a próxima. Cada instrução inclui uma partida automatizada específica da mecânica.
+**Entregas 1 e 2 · Melhorar os jogos publicados**
+
+O ZIP contém cópias editáveis de A Travessia e Bloco a Bloco. Jogue a versão inicial antes de alterar o código. Compare antes e depois no celular e no tablet. Trabalhe em um jogo por sessão.
+
+~~~bash
+codex "Leia AGENTS.md e execute tarefas/melhorar-a-travessia.md"
+codex "Leia AGENTS.md e execute tarefas/melhorar-bloco-a-bloco.md"
+~~~
+
+**Entregas 3 a 6 · Quatro jogos com briefing**
+
+Use as propostas de memória, caça-palavras, sequência e quiz deste guia. Escolha uma linha por sessão.
 
 ~~~bash
 codex "Leia AGENTS.md e execute tarefas/01-memoria-de-versos.md"
@@ -24,6 +35,21 @@ codex "Leia AGENTS.md e execute tarefas/02-jardim-de-palavras.md"
 codex "Leia AGENTS.md e execute tarefas/03-oficina-de-estrofes.md"
 codex "Leia AGENTS.md e execute tarefas/04-qual-e-o-poema.md"
 ~~~
+
+**Entregas 7 a 10 · Quatro jogos autorais**
+
+Agora é com você. Invente quatro jogos educativos diferentes entre si e dos seis anteriores. Escolha os nomes, as mecânicas e os poemas. Para cada criação, defina o que o jogador faz, o que descobre ao ler e o que leva da partida. Uma troca de tema ou de palavras numa mecânica já entregue não conta como um jogo novo.
+
+Preencha a ficha correspondente em `ideias/` ou conte a ideia ao Codex. Use o agente para implementar, testar e refinar sua criação. Cada comando abaixo inicia uma entrega independente.
+
+~~~bash
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 1 usando ideias/autoral-1.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 2 usando ideias/autoral-2.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 3 usando ideias/autoral-3.md"
+codex "Leia AGENTS.md e execute tarefas/autoral.md para a criação 4 usando ideias/autoral-4.md"
+~~~
+
+Cada entrega inclui código-fonte, partida jogável, teste da mecânica e ficha de validação. Jogue pessoalmente antes de enviar à curadoria.
 
 **Revisão.** Substitua o slug pelo jogo que vai revisar. Confira também uma partida com uma pessoa.
 
@@ -57,7 +83,7 @@ No Windows, pode usar `py -3` no lugar de `python3`. Abra [o guia local](http://
 
 1. Jogue [A Travessia](https://www.atletas.org/games/a-travessia/) e [Bloco a Bloco](https://www.atletas.org/games/bloco-a-bloco/). Observe como a leitura nasce da ação e como o resultado pode ser compartilhado.
 2. No exemplo, escolha uma palavra diferente de “mundo”. Leia a pista e tente novamente. Acerte, copie o trecho e abra o pedido para um amigo. Experimente as teclas 1, 2 e 3.
-3. Copie a pasta `hello-world/` para uma pasta com o nome curto do seu jogo. Mantenha o servidor na raiz do kit. Por exemplo, uma cópia chamada `memoria-de-versos/` abre em `http://127.0.0.1:8040/memoria-de-versos/`.
+3. Somente para jogos novos, copie a pasta `hello-world/` para uma pasta com o nome curto do seu jogo. Mantenha o servidor na raiz do kit. Por exemplo, uma cópia chamada `memoria-de-versos/` abre em `http://127.0.0.1:8040/memoria-de-versos/`.
 4. Construa primeiro uma rodada completa, incluindo o resultado. Valide com uma pessoa que não conhece o poema. Depois amplie o repertório. Repita esse ciclo para cada jogo.
 
 **Ponto de partida.** Quem nunca leu poesia deve conseguir começar com um toque. Quem já conhece o poema deve encontrar uma releitura. Teste perguntando ao jogador “Que detalhe você percebeu no verso?” e “Para quem você mandaria este poema?”.
