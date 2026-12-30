@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:gpupo="https://www.gpupo.com/ns/social-publishing/1">
+  <title>atletas.org</title>
+  <id>https://www.atletas.org/</id>
+  <author><name>atletas.org</name></author>
+  <updated>2026-12-30T08:34:35-03:00</updated>
+  <link rel="self" href="https://www.atletas.org/social-publishing-feed.xml" />
+  
+  
+    
+    <entry>
+      <title>A Jesus Cristo Nosso Senhor</title>
+      <id>https://www.atletas.org/poemas/a-jesus-cristo/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/a-jesus-cristo/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Gregório de Matos</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>A um poeta</title>
+      <id>https://www.atletas.org/poemas/a-um-poeta/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/a-um-poeta/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Olavo Bilac</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Acrobata da dor</title>
+      <id>https://www.atletas.org/poemas/acrobata-da-dor/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/acrobata-da-dor/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Cruz e Sousa</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Alma minha gentil, que te partiste</title>
+      <id>https://www.atletas.org/poemas/alma-minha-gentil/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/alma-minha-gentil/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Luís de Camões</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Amor é fogo que arde sem se ver</title>
+      <id>https://www.atletas.org/poemas/amor-e-fogo/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/amor-e-fogo/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Luís de Camões</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>As pombas</title>
+      <id>https://www.atletas.org/poemas/as-pombas/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/as-pombas/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Raimundo Correia</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>To an Athlete Dying Young</title>
+      <id>https://www.atletas.org/poemas/athlete-dying-young/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/athlete-dying-young/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>A. E. Housman</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Autopsicografia</title>
+      <id>https://www.atletas.org/poemas/autopsicografia/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/autopsicografia/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Fernando Pessoa</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Because I could not stop for Death</title>
+      <id>https://www.atletas.org/poemas/because-i-could-not-stop/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/because-i-could-not-stop/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Emily Dickinson</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Soneto XIII de Via Láctea</title>
+      <id>https://www.atletas.org/poemas/bilac-estrelas/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/bilac-estrelas/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Olavo Bilac</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>O Guardador de Rebanhos — IX</title>
+      <id>https://www.atletas.org/poemas/caeiro/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/caeiro/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Alberto Caeiro</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Caminante, son tus huellas</title>
+      <id>https://www.atletas.org/poemas/caminante/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/caminante/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Antonio Machado</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Canção do exílio</title>
+      <id>https://www.atletas.org/poemas/cancao-do-exilio/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/cancao-do-exilio/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Gonçalves Dias</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Coplas por la muerte de su padre</title>
+      <id>https://www.atletas.org/poemas/coplas-manrique/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/coplas-manrique/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Jorge Manrique</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Death, be not proud (Holy Sonnet X)</title>
+      <id>https://www.atletas.org/poemas/death-be-not-proud/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/death-be-not-proud/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>John Donne</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Dicen que no hablan las plantas</title>
+      <id>https://www.atletas.org/poemas/dicen-que-no-hablan/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/dicen-que-no-hablan/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Rosalía de Castro</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Dispersão</title>
+      <id>https://www.atletas.org/poemas/dispersao/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/dispersao/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Mário de Sá-Carneiro</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>A Dream Within a Dream</title>
+      <id>https://www.atletas.org/poemas/dream-within-dream/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/dream-within-dream/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Edgar Allan Poe</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Eclesiastes 3</title>
+      <id>https://www.atletas.org/poemas/eclesiastes-3/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/eclesiastes-3/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Livro de Eclesiastes</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>En paz</title>
+      <id>https://www.atletas.org/poemas/en-paz/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/en-paz/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Amado Nervo</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Los heraldos negros</title>
+      <id>https://www.atletas.org/poemas/heraldos-negros/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/heraldos-negros/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>César Vallejo</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Redondillas — Hombres necios que acusáis</title>
+      <id>https://www.atletas.org/poemas/hombres-necios/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/hombres-necios/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Sor Juana Inés de la Cruz</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Hope is the thing with feathers</title>
+      <id>https://www.atletas.org/poemas/hope-feathers/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/hope-feathers/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Emily Dickinson</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Horizonte</title>
+      <id>https://www.atletas.org/poemas/horizonte/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/horizonte/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Fernando Pessoa</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Invictus</title>
+      <id>https://www.atletas.org/poemas/invictus/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/invictus/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>William Ernest Henley</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Ismália</title>
+      <id>https://www.atletas.org/poemas/ismalia/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/ismalia/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Alphonsus de Guimaraens</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>La guitarra</title>
+      <id>https://www.atletas.org/poemas/la-guitarra/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/la-guitarra/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Federico García Lorca</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>The Lake Isle of Innisfree</title>
+      <id>https://www.atletas.org/poemas/lake-isle/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/lake-isle/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>W. B. Yeats</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Lembrança de morrer</title>
+      <id>https://www.atletas.org/poemas/lembranca-de-morrer/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/lembranca-de-morrer/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Álvares de Azevedo</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Lo fatal</title>
+      <id>https://www.atletas.org/poemas/lo-fatal/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/lo-fatal/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Rubén Darío</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Mar Português</title>
+      <id>https://www.atletas.org/poemas/mar-portugues/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/mar-portugues/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Fernando Pessoa</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Marília de Dirceu — Lira I</title>
+      <id>https://www.atletas.org/poemas/marilia-de-dirceu/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/marilia-de-dirceu/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Tomás Antônio Gonzaga</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Meus oito anos</title>
+      <id>https://www.atletas.org/poemas/meus-oito-anos/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/meus-oito-anos/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Casimiro de Abreu</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Miré los muros de la patria mía</title>
+      <id>https://www.atletas.org/poemas/mire-los-muros/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/mire-los-muros/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Francisco de Quevedo</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Mudam-se os tempos, mudam-se as vontades</title>
+      <id>https://www.atletas.org/poemas/mudam-se-os-tempos/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/mudam-se-os-tempos/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Luís de Camões</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Não sei quantas almas tenho</title>
+      <id>https://www.atletas.org/poemas/nao-sei-quantas-almas/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/nao-sei-quantas-almas/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Fernando Pessoa</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>O meu olhar é nítido como um girassol</title>
+      <id>https://www.atletas.org/poemas/olhar-girassol/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/olhar-girassol/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Alberto Caeiro</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>A un olmo seco</title>
+      <id>https://www.atletas.org/poemas/olmo-seco/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/olmo-seco/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Antonio Machado</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Ozymandias</title>
+      <id>https://www.atletas.org/poemas/ozymandias/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/ozymandias/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Percy Bysshe Shelley</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Para ser grande, sê inteiro</title>
+      <id>https://www.atletas.org/poemas/para-ser-grande/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/para-ser-grande/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Ricardo Reis</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Perdigão perdeu a pena</title>
+      <id>https://www.atletas.org/poemas/perdigao/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/perdigao/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Luís de Camões</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>A Psalm of Life</title>
+      <id>https://www.atletas.org/poemas/psalm-of-life/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/psalm-of-life/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Henry Wadsworth Longfellow</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Psicologia de um vencido</title>
+      <id>https://www.atletas.org/poemas/psicologia-de-um-vencido/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/psicologia-de-um-vencido/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Augusto dos Anjos</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Remember</title>
+      <id>https://www.atletas.org/poemas/remember-rossetti/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/remember-rossetti/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Christina Rossetti</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Requiem</title>
+      <id>https://www.atletas.org/poemas/requiem/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/requiem/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Robert Louis Stevenson</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Rima LIII — Volverán las oscuras golondrinas</title>
+      <id>https://www.atletas.org/poemas/rima-liii/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/rima-liii/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Gustavo Adolfo Bécquer</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Rima XXI — ¿Qué es poesía?</title>
+      <id>https://www.atletas.org/poemas/rima-xxi/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/rima-xxi/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Gustavo Adolfo Bécquer</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Salmo 90</title>
+      <id>https://www.atletas.org/poemas/salmo-90/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/salmo-90/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Livro dos Salmos</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Se… (If—)</title>
+      <id>https://www.atletas.org/poemas/se/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/se/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Rudyard Kipling</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Ser poeta</title>
+      <id>https://www.atletas.org/poemas/ser-poeta/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/ser-poeta/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Florbela Espanca</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Soneto XXIII — En tanto que de rosa y azucena</title>
+      <id>https://www.atletas.org/poemas/soneto-garcilaso/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/soneto-garcilaso/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Garcilaso de la Vega</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Song of Myself, 1 — I celebrate myself</title>
+      <id>https://www.atletas.org/poemas/song-of-myself-1/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/song-of-myself-1/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Walt Whitman</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Sonnet 29 — When, in disgrace with fortune and men&apos;s eyes</title>
+      <id>https://www.atletas.org/poemas/sonnet-29/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/sonnet-29/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>William Shakespeare</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Tabacaria</title>
+      <id>https://www.atletas.org/poemas/tabacaria/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/tabacaria/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Álvaro de Campos</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>The Pulley</title>
+      <id>https://www.atletas.org/poemas/the-pulley/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/the-pulley/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>George Herbert</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Tú me quieres alba</title>
+      <id>https://www.atletas.org/poemas/tu-me-quieres-alba/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/tu-me-quieres-alba/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Alfonsina Storni</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Ulysses — trecho final</title>
+      <id>https://www.atletas.org/poemas/ulysses-final/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/ulysses-final/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Alfred, Lord Tennyson</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Episódio do Velho do Restelo</title>
+      <id>https://www.atletas.org/poemas/velho-do-restelo/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/velho-do-restelo/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Luís de Camões</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Velho tema</title>
+      <id>https://www.atletas.org/poemas/velho-tema/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/velho-tema/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Vicente de Carvalho</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Versos íntimos</title>
+      <id>https://www.atletas.org/poemas/versos-intimos/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/versos-intimos/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Augusto dos Anjos</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>La vida es sueño — monólogo final</title>
+      <id>https://www.atletas.org/poemas/vida-es-sueno/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/vida-es-sueno/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>Pedro Calderón de la Barca</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>When I have fears that I may cease to be</title>
+      <id>https://www.atletas.org/poemas/when-i-have-fears/</id>
+      <link rel="alternate" href="https://www.atletas.org/poemas/when-i-have-fears/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      <author><name>John Keats</name></author>
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>poema</gpupo:content-type>
+    </entry>
+    
+  
+    
+  
+    
+  
+    
+    <entry>
+      <title>A Travessia</title>
+      <id>https://www.atletas.org/games/a-travessia/</id>
+      <link rel="alternate" href="https://www.atletas.org/games/a-travessia/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>jogo</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Bloco a Bloco</title>
+      <id>https://www.atletas.org/games/bloco-a-bloco/</id>
+      <link rel="alternate" href="https://www.atletas.org/games/bloco-a-bloco/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>jogo</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>Casa de Jogos</title>
+      <id>https://www.atletas.org/games/</id>
+      <link rel="alternate" href="https://www.atletas.org/games/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>pagina</gpupo:content-type>
+    </entry>
+    
+  
+    
+    <entry>
+      <title>atletas.org — Poesia e reflexão</title>
+      <id>https://www.atletas.org/</id>
+      <link rel="alternate" href="https://www.atletas.org/" />
+      <updated>2026-12-30T08:34:35-03:00</updated>
+      
+      <gpupo:editorial>antologia</gpupo:editorial>
+      <gpupo:content-type>pagina</gpupo:content-type>
+    </entry>
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+</feed>
